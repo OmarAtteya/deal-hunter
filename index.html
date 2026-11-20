@@ -349,15 +349,6 @@
     <!-- TAB 1: DEALS & SEARCH -->
     <section id="tab-deals" class="space-y-4 animate-slide-up">
 
-      <!-- Demo Notice -->
-      <div id="demoBanner" class="bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200">
-        <div class="flex items-center gap-2">
-          <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 shrink-0"></i>
-          <span>معروض <strong>أمثلة توضيحية</strong> لتجربة البحث والسلة. لربط البث الحي كل 3–4 دقائق، ضيف رابط <span class="ltr font-mono font-bold">deals.json</span> من تبويب المتاجر.</span>
-        </div>
-        <button type="button" id="goToFeedSettingsBtn" class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold transition">ربط البث الحي</button>
-      </div>
-
       <!-- Pro KPI Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex items-center justify-between shadow-xs">
@@ -422,9 +413,9 @@
             </select>
 
             <select id="quickDiscountFilter" class="flex-1 sm:flex-none px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="0">كل الخصومات</option>
+              <option value="0" selected>كل المنتجات</option>
               <option value="25">خصم 25%+</option>
-              <option value="35" selected>خصم 35%+</option>
+              <option value="35">خصم 35%+</option>
               <option value="50">خصم 50%+ 🔥</option>
             </select>
 
@@ -453,6 +444,31 @@
         <div id="categoryFilterChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100 dark:border-slate-800"></div>
       </div>
 
+      <!-- Live Activity & Newly Dropped Strip -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              وصل حديثاً وتغييرات الأسعار الآن
+            </h2>
+            <span id="recentCountLabel" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">تحديث لحظي</span>
+          </div>
+          <div id="recentDropsList" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar"></div>
+        </div>
+
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 text-cyan-500"></i>
+              حالة المتاجر المباشرة
+            </h2>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">9 متصل</span>
+          </div>
+          <div id="liveStorePulseList" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+
       <!-- Deals Grid -->
       <div id="dealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
@@ -476,9 +492,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label for="minDiscountRange" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-              أقل نسبة خصم للتنبيه: <span id="minDiscountVal" class="text-indigo-600 dark:text-indigo-400 font-bold ltr">35%</span>
+              نطاق التنبيه للبوت (حتى 100%): <span id="minDiscountVal" class="text-indigo-600 dark:text-indigo-400 font-bold ltr">25%+</span>
             </label>
-            <input id="minDiscountRange" type="range" min="10" max="80" step="5" value="35" class="w-full accent-indigo-600 cursor-pointer" />
+            <input id="minDiscountRange" type="range" min="10" max="90" step="5" value="25" class="w-full accent-indigo-600 cursor-pointer" />
           </div>
 
           <div>
@@ -749,18 +765,6 @@
       'عطور وتجميل'
     ];
 
-    const PREVIEW_DEALS = [
-      { id: 'p1', title: 'شاشة جيمنج 27 بوصة 165Hz (مثال توضيحي)', storeId: 'amazon', storeName: 'Amazon Egypt', category: 'كمبيوتر وألعاب', oldPrice: 12500, newPrice: 7499, discount: 40, url: 'https://www.amazon.eg/deals', timestamp: Date.now() - 120000, isDemo: true },
-      { id: 'p2', title: 'لابتوب أو سماعة Open Box بحالة ممتازة (مثال توضيحي)', storeId: 'amazon-resale', storeName: 'Amazon Resale', category: 'أوبن بوكس Resale', oldPrice: 18000, newPrice: 10800, discount: 40, url: 'https://www.amazon.eg/', timestamp: Date.now() - 240000, isDemo: true },
-      { id: 'p3', title: 'هارد NVMe SSD 1TB سرعة عالية (مثال توضيحي)', storeId: 'noon', storeName: 'Noon Egypt', category: 'كمبيوتر وألعاب', oldPrice: 4800, newPrice: 2880, discount: 40, url: 'https://www.noon.com/egypt-en/', timestamp: Date.now() - 360000, isDemo: true },
-      { id: 'p4', title: 'قهوة مختصة ومقرمشات توصيل 15 دقيقة (مثال توضيحي)', storeId: 'noon-minutes', storeName: 'Noon Minutes', category: 'سوبرماركت وبقالة', oldPrice: 600, newPrice: 330, discount: 45, url: 'https://minutes.noon.com/egypt-en/deal-zone/', timestamp: Date.now() - 420000, isDemo: true },
-      { id: 'p5', title: 'إير فراير ديجيتال 5.5 لتر (مثال توضيحي)', storeId: 'btech', storeName: 'B.TECH', category: 'أجهزة منزلية', oldPrice: 7500, newPrice: 4500, discount: 40, url: 'https://btech.com/ar', timestamp: Date.now() - 500000, isDemo: true },
-      { id: 'p6', title: 'عرض فلاش سيل على إكسسوارات الموبايل (مثال توضيحي)', storeId: 'jumia', storeName: 'Jumia Egypt', category: 'إلكترونيات وموبايلات', oldPrice: 1500, newPrice: 750, discount: 50, url: 'https://www.jumia.com.eg/', timestamp: Date.now() - 600000, isDemo: true },
-      { id: 'p7', title: 'بوكس قهوة وفطار صباحي (مثال توضيحي)', storeId: 'breadfast', storeName: 'Breadfast', category: 'سوبرماركت وبقالة', oldPrice: 450, newPrice: 270, discount: 40, url: 'https://www.breadfast.com/en/', timestamp: Date.now() - 720000, isDemo: true },
-      { id: 'p8', title: 'خصم طلبات مارت على المنظفات والمشروبات (مثال توضيحي)', storeId: 'talabat', storeName: 'Talabat', category: 'مطاعم وتوصيل سريع', oldPrice: 800, newPrice: 440, discount: 45, url: 'https://www.talabat.com/egypt', timestamp: Date.now() - 800000, isDemo: true },
-      { id: 'p9', title: 'مستلزمات منزلية توصيل نفس اليوم (مثال توضيحي)', storeId: 'amazon-now', storeName: 'Amazon Now', category: 'سوبرماركت وبقالة', oldPrice: 1200, newPrice: 780, discount: 35, url: 'https://www.amazon.eg/', timestamp: Date.now() - 900000, isDemo: true }
-    ];
-
     let state = {
       theme: 'dark',
       activeTab: 'deals',
@@ -772,12 +776,13 @@
       autoRefresh: true,
       refreshMinutes: 1,
       secondsLeft: 60,
-      minDiscount: 35,
+      minDiscount: 25,
       maxPrice: '',
-      keywords: ['شاشة', 'SSD', 'قهوة', 'iPhone'],
+      keywords: [],
       stores: JSON.parse(JSON.stringify(DEFAULT_STORES)),
-      deals: JSON.parse(JSON.stringify(PREVIEW_DEALS)),
+      deals: [],
       favorites: [],
+      activityLog: [],
       feedUrl: '',
       tgToken: '',
       tgChatId: ''
@@ -793,7 +798,7 @@
           ...state,
           ...parsed,
           stores: mergedStores.length ? mergedStores : state.stores,
-          deals: (parsed.deals && parsed.deals.length) ? parsed.deals : state.deals,
+          deals: (parsed.deals || []).filter(d => !d.isDemo),
           secondsLeft: (parsed.refreshMinutes || 1) * 60
         };
       }
@@ -973,6 +978,63 @@
       box.innerHTML = html;
     }
 
+    function renderLiveActivity() {
+      const dropsBox = document.getElementById('recentDropsList');
+      const pulseBox = document.getElementById('liveStorePulseList');
+      if (pulseBox) {
+        pulseBox.innerHTML = state.stores.map(st => `
+          <a href="${escapeHtml(st.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(st.name)}" class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-800 hover:border-indigo-400 transition">
+            ${getStoreIcon(st.id, 'w-5 h-5')}
+            <span class="text-[9px] font-bold text-slate-600 dark:text-slate-300 truncate max-w-full ltr">${escapeHtml(st.name.split(' ')[0])}</span>
+          </a>
+        `).join('');
+      }
+      if (!dropsBox) return;
+
+      const recentDeals = [...state.deals].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 4);
+      const events = [
+        ...recentDeals.map(d => ({
+          type: 'deal',
+          title: d.title,
+          meta: `${d.storeName} • ${d.discount > 0 ? `خصم ${d.discount}%` : `${Number(d.newPrice).toLocaleString()} EGP`}`,
+          time: d.timestamp ? new Date(d.timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : 'الآن',
+          storeId: d.storeId,
+          url: d.url
+        })),
+        ...state.activityLog.slice(0, 4)
+      ];
+
+      if (!events.length) {
+        dropsBox.innerHTML = `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800 text-xs">
+            <span class="text-slate-600 dark:text-slate-300 font-semibold">الرادار جاهز — التحديث التلقائي يفحص كل ${state.refreshMinutes} دقيقة</span>
+            <span class="text-[10px] font-bold text-emerald-500">نشط</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800 text-xs">
+            <span class="text-slate-600 dark:text-slate-300 font-semibold">نطاق تنبيهات تليجرام مفعل على الخصومات من ${state.minDiscount}% إلى 100%</span>
+            <span class="text-[10px] font-bold text-indigo-400">Telegram</span>
+          </div>
+        `;
+        return;
+      }
+
+      dropsBox.innerHTML = events.slice(0, 5).map(ev => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            ${ev.storeId ? getStoreIcon(ev.storeId, 'w-5 h-5') : '<span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>'}
+            <div class="min-w-0">
+              <p class="font-bold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(ev.title)}</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(ev.meta)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[10px] text-slate-400 ltr">${escapeHtml(ev.time)}</span>
+            ${ev.url ? `<a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold">فتح</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
     function renderCategoryChips() {
       const box = document.getElementById('categoryFilterChips');
       box.innerHTML = CATEGORIES.map(cat => {
@@ -988,11 +1050,10 @@
     function renderDeals() {
       renderStoreChips();
       renderCategoryChips();
+      renderLiveActivity();
       const filtered = getFilteredDeals();
       const grid = document.getElementById('dealsGrid');
 
-      const hasDemoOnly = state.deals.length > 0 && state.deals.every(d => d.isDemo);
-      document.getElementById('demoBanner').classList.toggle('hidden', !hasDemoOnly);
 
       document.getElementById('dealsCountBadge').textContent = filtered.length;
       document.getElementById('kpiTotalDeals').textContent = filtered.length;
@@ -1005,11 +1066,33 @@
 
       if (!filtered.length) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center space-y-2">
-            <p class="text-sm font-bold text-slate-700 dark:text-slate-200">مفيش عروض مطابقة للبحث أو الفلتر الحالي</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">جرب تقلل نسبة الخصم من القائمة أو تختار قسم "الكل"</p>
+          <div class="col-span-full bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 space-y-4 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">بانتظار وصول منتجات من البث الحي أو الإضافة اليدوية</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">تقدر تتصفح أقسام العروض الرسمية لأي متجر بضغطة واحدة، أو تضيف منتجاً الآن للمراقبة.</p>
+              </div>
+              <button type="button" id="emptyAddBtn" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                إضافة منتج الآن
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              ${state.stores.filter(st => st.enabled).map(st => `
+                <a href="${escapeHtml(st.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500/50 transition">
+                  ${getStoreIcon(st.id, 'w-6 h-6')}
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-900 dark:text-white truncate ltr text-right">${escapeHtml(st.name)}</p>
+                    <p class="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">فتح العروض ↗</p>
+                  </div>
+                </a>
+              `).join('')}
+            </div>
           </div>
         `;
+        const eBtn = document.getElementById('emptyAddBtn');
+        if (eBtn) eBtn.addEventListener('click', () => { populateAddDealSelects(); document.getElementById('addDealModal').classList.remove('hidden'); });
+        lucide.createIcons();
         return;
       }
 
@@ -1314,7 +1397,6 @@ run().catch(console.error);`;
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    document.getElementById('goToFeedSettingsBtn').addEventListener('click', () => switchTab('stores'));
     document.getElementById('refreshNowBtn').addEventListener('click', () => refreshDealsFeed(true));
 
     document.getElementById('toggleAutoRefreshBtn').addEventListener('click', () => {
@@ -1451,7 +1533,7 @@ run().catch(console.error);`;
 
     document.getElementById('minDiscountRange').addEventListener('input', e => {
       state.minDiscount = Number(e.target.value);
-      document.getElementById('minDiscountVal').textContent = state.minDiscount + '%';
+      document.getElementById('minDiscountVal').textContent = state.minDiscount + '% - 100%';
       saveState();
       renderAutomationCode();
     });
