@@ -1,0 +1,58 @@
+{
+  "minDiscountPercent": 35,
+  "maxPriceEGP": null,
+  "webRefreshMinutes": 1,
+  "keywords": [
+    "شاشة",
+    "SSD",
+    "قهوة",
+    "iPhone"
+  ],
+  "stores": [
+    {
+      "id": "amazon",
+      "name": "Amazon Egypt",
+      "url": "https://www.amazon.eg/deals"
+    },
+    {
+      "id": "amazon-resale",
+      "name": "Amazon Resale",
+      "url": "https://www.amazon.eg/"
+    },
+    {
+      "id": "amazon-now",
+      "name": "Amazon Now",
+      "url": "https://www.amazon.eg/"
+    },
+    {
+      "id": "noon",
+      "name": "Noon Egypt",
+      "url": "https://www.noon.com/egypt-en/"
+    },
+    {
+      "id": "noon-minutes",
+      "name": "Noon Minutes",
+      "url": "https://minutes.noon.com/egypt-en/deal-zone/"
+    },
+    {
+      "id": "jumia",
+      "name": "Jumia Egypt",
+      "url": "https://www.jumia.com.eg/"
+    },
+    {
+      "id": "btech",
+      "name": "B.TECH",
+      "url": "https://btech.com/ar"
+    },
+    {
+      "id": "breadfast",
+      "name": "Breadfast",
+      "url": "https://www.breadfast.com/en/"
+    },
+    {
+      "id": "talabat",
+      "name": "Talabat",
+      "url": "https://www.talabat.com/egypt"
+    }
+  ]
+}

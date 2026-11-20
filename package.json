@@ -1,0 +1,11 @@
+{
+  "name": "deal-hunter-egypt",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node monitor.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}
