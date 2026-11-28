@@ -4,20 +4,18 @@ import { chromium } from 'playwright';
 const TG_TOKEN = (process.env.TG_TOKEN || '').trim();
 const TG_CHAT_ID = (process.env.TG_CHAT_ID || '').trim();
 
-// دالة إرسال العرض بصورة وتفاصيل بنفس ستايل قناة العروض
 async function sendTelegramDeal(deal) {
   if (!TG_TOKEN || !TG_CHAT_ID) return;
 
-  const oldPriceText = deal.oldPrice > deal.price ? ` (بدلاً من ${deal.oldPrice} جنيه)` : '';
+  const oldPriceText = deal.oldPrice > deal.newPrice ? ` (بدلاً من ${deal.oldPrice} جنيه)` : '';
   const discountBadge = deal.discount > 0 ? `🔥 خصم ${deal.discount}%` : '🔥 عرض مميز';
   
-  const caption = `${discountBadge} من <b>${deal.store}</b>\n\n` +
+  const caption = `${discountBadge} من <b>${deal.storeName}</b>\n\n` +
                   `📦 <b>${deal.title}</b>\n` +
-                  `💰 بـ <b>${deal.price} جنيه</b>${oldPriceText}\n\n` +
+                  `💰 بـ <b>${deal.newPrice} جنيه</b>${oldPriceText}\n\n` +
                   `🔗 رابط العرض:\n${deal.url}`;
 
   try {
-    // لو المنتج ليه صورة، نبعتها كصورة مع الكابشن
     if (deal.image && deal.image.startsWith('http')) {
       const res = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, {
         method: 'POST',
@@ -32,7 +30,6 @@ async function sendTelegramDeal(deal) {
       if (res.ok) return true;
     }
 
-    // لو الصورة فشلت أو مش موجودة، نبعت رسالة نصية عادية
     const textRes = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -66,23 +63,22 @@ async function scrapeJumia(context) {
     }));
 
     for (const item of items) {
-      const price = parseFloat(item.priceText);
-      const oldPrice = parseFloat(item.oldPriceText) || price;
-      const discount = parseInt(item.discountText) || (oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0);
-      if (item.title && price > 0 && item.link) {
+      const newPrice = parseFloat(item.priceText);
+      const oldPrice = parseFloat(item.oldPriceText) || newPrice;
+      const discount = parseInt(item.discountText) || (oldPrice > newPrice ? Math.round(((oldPrice - newPrice) / oldPrice) * 100) : 0);
+      if (item.title && newPrice > 0 && item.link) {
         deals.push({
           id: 'jumia-' + Buffer.from(item.link).toString('base64').slice(0, 12),
           title: item.title,
-          name: item.title,
-          price,
-          currentPrice: price,
+          storeId: 'jumia',
+          storeName: 'جوميا',
+          category: 'عروض وفلاش سيل',
+          newPrice,
           oldPrice,
-          originalPrice: oldPrice,
           discount,
-          store: 'جوميا (Jumia)',
           url: item.link.startsWith('http') ? item.link : `https://www.jumia.com.eg${item.link}`,
           image: item.img || '',
-          updatedAt: new Date().toISOString()
+          timestamp: Date.now()
         });
       }
     }
@@ -110,22 +106,21 @@ async function scrapeAmazon(context) {
     }));
 
     for (const item of items) {
-      const price = parseFloat(item.priceWhole) || 0;
+      const newPrice = parseFloat(item.priceWhole) || 0;
       const discount = parseInt(item.badge) || 15;
       if (item.title && item.link && item.title.length > 5) {
         deals.push({
           id: 'amazon-' + Buffer.from(item.link).toString('base64').slice(0, 12),
           title: item.title,
-          name: item.title,
-          price: price || 100,
-          currentPrice: price || 100,
-          oldPrice: price ? Math.round(price / (1 - discount / 100)) : 120,
-          originalPrice: price ? Math.round(price / (1 - discount / 100)) : 120,
+          storeId: 'amazon',
+          storeName: 'أمازون مصر',
+          category: 'متنوع وعروض اليوم',
+          newPrice: newPrice || 100,
+          oldPrice: newPrice ? Math.round(newPrice / (1 - discount / 100)) : 120,
           discount,
-          store: 'أمازون مصر (Amazon)',
           url: item.link.startsWith('http') ? item.link : `https://www.amazon.eg${item.link}`,
           image: item.img || '',
-          updatedAt: new Date().toISOString()
+          timestamp: Date.now()
         });
       }
     }
@@ -153,23 +148,22 @@ async function scrapeBTech(context) {
     }));
 
     for (const item of items) {
-      const price = parseFloat(item.priceText);
-      const oldPrice = parseFloat(item.oldPriceText) || price;
-      const discount = oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
-      if (item.title && price > 0 && item.link) {
+      const newPrice = parseFloat(item.priceText);
+      const oldPrice = parseFloat(item.oldPriceText) || newPrice;
+      const discount = oldPrice > newPrice ? Math.round(((oldPrice - newPrice) / oldPrice) * 100) : 0;
+      if (item.title && newPrice > 0 && item.link) {
         deals.push({
           id: 'btech-' + Buffer.from(item.link).toString('base64').slice(0, 12),
           title: item.title,
-          name: item.title,
-          price,
-          currentPrice: price,
+          storeId: 'btech',
+          storeName: 'بي تك',
+          category: 'أجهزة وموبايلات',
+          newPrice,
           oldPrice,
-          originalPrice: oldPrice,
           discount,
-          store: 'بي تك (B.TECH)',
           url: item.link,
           image: item.img || '',
-          updatedAt: new Date().toISOString()
+          timestamp: Date.now()
         });
       }
     }
@@ -182,7 +176,6 @@ async function scrapeBTech(context) {
 }
 
 async function run() {
-  // قراءة العروض القديمة عشان منبعتش نفس العرض مرتين على تليجرام
   let oldIds = new Set();
   try {
     if (fs.existsSync('deals.json')) {
@@ -211,15 +204,10 @@ async function run() {
   console.log(`Total deals scraped: ${allDeals.length}`);
 
   if (allDeals.length > 0) {
-    // حفظ كل العروض في ملف الموقع
     fs.writeFileSync('deals.json', JSON.stringify(allDeals, null, 2), 'utf-8');
-
-    // فلترة العروض الجديدة فقط (أو أول 5 عروض لو الملف كان فاضي)
     const newDeals = allDeals.filter(d => !oldIds.has(d.id)).slice(0, 5);
-
     for (const deal of newDeals) {
       await sendTelegramDeal(deal);
-      // انتظار ثانية بين كل رسالة والتانية عشان تليجرام ميعملش حظر
       await new Promise(r => setTimeout(r, 1500));
     }
   }
