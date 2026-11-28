@@ -4,22 +4,48 @@ import { chromium } from 'playwright';
 const TG_TOKEN = (process.env.TG_TOKEN || '').trim();
 const TG_CHAT_ID = (process.env.TG_CHAT_ID || '').trim();
 
-async function sendTelegram(text) {
+// دالة إرسال العرض بصورة وتفاصيل بنفس ستايل قناة العروض
+async function sendTelegramDeal(deal) {
   if (!TG_TOKEN || !TG_CHAT_ID) return;
+
+  const oldPriceText = deal.oldPrice > deal.price ? ` (بدلاً من ${deal.oldPrice} جنيه)` : '';
+  const discountBadge = deal.discount > 0 ? `🔥 خصم ${deal.discount}%` : '🔥 عرض مميز';
+  
+  const caption = `${discountBadge} من <b>${deal.store}</b>\n\n` +
+                  `📦 <b>${deal.title}</b>\n` +
+                  `💰 بـ <b>${deal.price} جنيه</b>${oldPriceText}\n\n` +
+                  `🔗 رابط العرض:\n${deal.url}`;
+
   try {
-    const res = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+    // لو المنتج ليه صورة، نبعتها كصورة مع الكابشن
+    if (deal.image && deal.image.startsWith('http')) {
+      const res = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: TG_CHAT_ID,
+          photo: deal.image,
+          caption: caption,
+          parse_mode: 'HTML'
+        })
+      });
+      if (res.ok) return true;
+    }
+
+    // لو الصورة فشلت أو مش موجودة، نبعت رسالة نصية عادية
+    const textRes = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: TG_CHAT_ID,
-        text,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true
+        text: caption,
+        parse_mode: 'HTML'
       })
     });
-    console.log('Telegram status:', res.status);
+    return textRes.ok;
   } catch (err) {
     console.error('Telegram error:', err.message);
+    return false;
   }
 }
 
@@ -53,7 +79,7 @@ async function scrapeJumia(context) {
           oldPrice,
           originalPrice: oldPrice,
           discount,
-          store: 'Jumia',
+          store: 'جوميا (Jumia)',
           url: item.link.startsWith('http') ? item.link : `https://www.jumia.com.eg${item.link}`,
           image: item.img || '',
           updatedAt: new Date().toISOString()
@@ -96,7 +122,7 @@ async function scrapeAmazon(context) {
           oldPrice: price ? Math.round(price / (1 - discount / 100)) : 120,
           originalPrice: price ? Math.round(price / (1 - discount / 100)) : 120,
           discount,
-          store: 'Amazon',
+          store: 'أمازون مصر (Amazon)',
           url: item.link.startsWith('http') ? item.link : `https://www.amazon.eg${item.link}`,
           image: item.img || '',
           updatedAt: new Date().toISOString()
@@ -140,7 +166,7 @@ async function scrapeBTech(context) {
           oldPrice,
           originalPrice: oldPrice,
           discount,
-          store: 'B.TECH',
+          store: 'بي تك (B.TECH)',
           url: item.link,
           image: item.img || '',
           updatedAt: new Date().toISOString()
@@ -156,6 +182,15 @@ async function scrapeBTech(context) {
 }
 
 async function run() {
+  // قراءة العروض القديمة عشان منبعتش نفس العرض مرتين على تليجرام
+  let oldIds = new Set();
+  try {
+    if (fs.existsSync('deals.json')) {
+      const existing = JSON.parse(fs.readFileSync('deals.json', 'utf-8'));
+      existing.forEach(d => oldIds.add(d.id));
+    }
+  } catch (e) {}
+
   const browser = await chromium.launch({ headless: true, args: ['--disable-http2', '--no-sandbox'] });
   const context = await browser.newContext({
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
@@ -173,18 +208,20 @@ async function run() {
   const allDeals = [...jumiaDeals, ...amazonDeals, ...btechDeals]
     .sort((a, b) => b.discount - a.discount);
 
-  console.log(`Total deals scraped: ${allDeals.length} (Jumia: ${jumiaDeals.length}, Amazon: ${amazonDeals.length}, B.TECH: ${btechDeals.length})`);
+  console.log(`Total deals scraped: ${allDeals.length}`);
 
   if (allDeals.length > 0) {
+    // حفظ كل العروض في ملف الموقع
     fs.writeFileSync('deals.json', JSON.stringify(allDeals, null, 2), 'utf-8');
 
-    const topDeals = allDeals.slice(0, 5);
-    const msgLines = topDeals.map(d =>
-      `🔥 <b>${d.store}</b> (-${d.discount}%)\n${d.title}\n💰 السعر: <b>${d.price} ج.م</b>\n🔗 <a href="${d.url}">عرض المنتج</a>`
-    );
-    await sendTelegram(`🚨 <b>أحدث العروض (${allDeals.length} عرض متاح):</b>\n\n` + msgLines.join('\n\n'));
-  } else {
-    await sendTelegram('⚠️ تم الفحص ولم يتم العثور على عروض جديدة في هذه الدورة.');
+    // فلترة العروض الجديدة فقط (أو أول 5 عروض لو الملف كان فاضي)
+    const newDeals = allDeals.filter(d => !oldIds.has(d.id)).slice(0, 5);
+
+    for (const deal of newDeals) {
+      await sendTelegramDeal(deal);
+      // انتظار ثانية بين كل رسالة والتانية عشان تليجرام ميعملش حظر
+      await new Promise(r => setTimeout(r, 1500));
+    }
   }
 }
 
