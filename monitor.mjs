@@ -52,7 +52,7 @@ async function scrapeJumia(context) {
   try {
     await page.goto('https://www.jumia.com.eg/flash-sales/', { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForSelector('article.prd', { timeout: 10000 }).catch(() => {});
-    const items = await page.$$eval('article.prd', cards => cards.slice(0, 15).map(card => {
+    const items = await page.$$eval('article.prd', cards => cards.slice(0, 12).map(card => {
       const title = card.querySelector('.name')?.innerText?.trim();
       const priceText = card.querySelector('.prc')?.innerText?.replace(/[^\d.]/g, '');
       const oldPriceText = card.querySelector('.old')?.innerText?.replace(/[^\d.]/g, '');
@@ -72,7 +72,6 @@ async function scrapeJumia(context) {
           title: item.title,
           storeId: 'jumia',
           storeName: 'جوميا',
-          category: 'عروض وفلاش سيل',
           newPrice,
           oldPrice,
           discount,
@@ -90,15 +89,15 @@ async function scrapeJumia(context) {
   return deals;
 }
 
-async function scrapeAmazon(context) {
+async function scrapeAmazon(context, url, storeId, storeName) {
   const page = await context.newPage();
   const deals = [];
   try {
-    await page.goto('https://www.amazon.eg/deals', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(4000);
-    const items = await page.$$eval('[data-testid="grid-deals-container"] > div, [data-deal-id]', cards => cards.slice(0, 15).map(card => {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForTimeout(3500);
+    const items = await page.$$eval('[data-testid="grid-deals-container"] > div, [data-deal-id], .s-result-item[data-asin]', cards => cards.slice(0, 10).map(card => {
       const linkEl = card.querySelector('a[href*="/dp/"], a[href*="/deal/"]');
-      const title = card.querySelector('[class*="Title"], span.a-truncate-full')?.innerText?.trim() || linkEl?.innerText?.trim();
+      const title = card.querySelector('[class*="Title"], h2 span, span.a-truncate-full')?.innerText?.trim() || linkEl?.innerText?.trim();
       const img = card.querySelector('img')?.getAttribute('src');
       const badge = card.querySelector('[class*="Badge"], span[style*="background"]')?.innerText?.replace(/[^\d]/g, '');
       const priceWhole = card.querySelector('.a-price-whole')?.innerText?.replace(/[^\d]/g, '');
@@ -108,15 +107,14 @@ async function scrapeAmazon(context) {
     for (const item of items) {
       const newPrice = parseFloat(item.priceWhole) || 0;
       const discount = parseInt(item.badge) || 15;
-      if (item.title && item.link && item.title.length > 5) {
+      if (item.title && item.link && item.title.length > 5 && newPrice > 0) {
         deals.push({
-          id: 'amazon-' + Buffer.from(item.link).toString('base64').slice(0, 12),
+          id: `${storeId}-` + Buffer.from(item.link).toString('base64').slice(0, 12),
           title: item.title,
-          storeId: 'amazon',
-          storeName: 'أمازون مصر',
-          category: 'متنوع وعروض اليوم',
-          newPrice: newPrice || 100,
-          oldPrice: newPrice ? Math.round(newPrice / (1 - discount / 100)) : 120,
+          storeId,
+          storeName,
+          newPrice,
+          oldPrice: Math.round(newPrice / (1 - discount / 100)),
           discount,
           url: item.link.startsWith('http') ? item.link : `https://www.amazon.eg${item.link}`,
           image: item.img || '',
@@ -125,7 +123,48 @@ async function scrapeAmazon(context) {
       }
     }
   } catch (e) {
-    console.error('Amazon error:', e.message);
+    console.error(`${storeName} error:`, e.message);
+  } finally {
+    await page.close().catch(() => {});
+  }
+  return deals;
+}
+
+async function scrapeNoon(context) {
+  const page = await context.newPage();
+  const deals = [];
+  try {
+    await page.goto('https://www.noon.com/egypt-ar/deals/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForTimeout(4000);
+    const items = await page.$$eval('[data-qa="product-name"], .productContainer', cards => cards.slice(0, 12).map(card => {
+      const parent = card.closest('a') || card.parentElement?.closest('a') || card;
+      const title = card.getAttribute('title') || card.innerText?.trim();
+      const link = parent?.getAttribute('href');
+      const img = parent?.querySelector('img')?.getAttribute('src');
+      const priceText = parent?.querySelector('.amount, strong')?.innerText?.replace(/[^\d.]/g, '');
+      return { title, link, img, priceText };
+    }));
+
+    for (const item of items) {
+      const newPrice = parseFloat(item.priceText) || 0;
+      if (item.title && item.link && newPrice > 0) {
+        const discount = 20;
+        deals.push({
+          id: 'noon-' + Buffer.from(item.link).toString('base64').slice(0, 12),
+          title: item.title,
+          storeId: 'noon',
+          storeName: 'نون مصر',
+          newPrice,
+          oldPrice: Math.round(newPrice * 1.25),
+          discount,
+          url: item.link.startsWith('http') ? item.link : `https://www.noon.com${item.link}`,
+          image: item.img || '',
+          timestamp: Date.now()
+        });
+      }
+    }
+  } catch (e) {
+    console.error('Noon error:', e.message);
   } finally {
     await page.close().catch(() => {});
   }
@@ -138,7 +177,7 @@ async function scrapeBTech(context) {
   try {
     await page.goto('https://btech.com/ar/offers.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForSelector('.product-item-info', { timeout: 10000 }).catch(() => {});
-    const items = await page.$$eval('.product-item-info', cards => cards.slice(0, 15).map(card => {
+    const items = await page.$$eval('.product-item-info', cards => cards.slice(0, 12).map(card => {
       const title = card.querySelector('.product-item-link')?.innerText?.trim();
       const link = card.querySelector('.product-item-link')?.getAttribute('href');
       const priceText = card.querySelector('[data-price-type="finalPrice"] .price')?.innerText?.replace(/[^\d.]/g, '');
@@ -157,7 +196,6 @@ async function scrapeBTech(context) {
           title: item.title,
           storeId: 'btech',
           storeName: 'بي تك',
-          category: 'أجهزة وموبايلات',
           newPrice,
           oldPrice,
           discount,
@@ -169,6 +207,45 @@ async function scrapeBTech(context) {
     }
   } catch (e) {
     console.error('B.TECH error:', e.message);
+  } finally {
+    await page.close().catch(() => {});
+  }
+  return deals;
+}
+
+async function scrapeBreadfast(context) {
+  const page = await context.newPage();
+  const deals = [];
+  try {
+    await page.goto('https://www.breadfast.com/en/offers/', { waitUntil: 'domcontentloaded', timeout: 25000 });
+    await page.waitForTimeout(3000);
+    const items = await page.$$eval('a[href*="/product/"], .product-card', cards => cards.slice(0, 10).map(card => {
+      const title = card.querySelector('h3, h2, [class*="title"]')?.innerText?.trim();
+      const link = card.getAttribute('href') || card.querySelector('a')?.getAttribute('href');
+      const priceText = card.innerText?.match(/(\d+(\.\d+)?)\s*EGP/i)?.[1];
+      const img = card.querySelector('img')?.getAttribute('src');
+      return { title, link, priceText, img };
+    }));
+
+    for (const item of items) {
+      const newPrice = parseFloat(item.priceText);
+      if (item.title && newPrice > 0 && item.link) {
+        deals.push({
+          id: 'breadfast-' + Buffer.from(item.link).toString('base64').slice(0, 12),
+          title: item.title,
+          storeId: 'breadfast',
+          storeName: 'بريدفاست',
+          newPrice,
+          oldPrice: Math.round(newPrice * 1.2),
+          discount: 17,
+          url: item.link.startsWith('http') ? item.link : `https://www.breadfast.com${item.link}`,
+          image: item.img || '',
+          timestamp: Date.now()
+        });
+      }
+    }
+  } catch (e) {
+    console.error('Breadfast error:', e.message);
   } finally {
     await page.close().catch(() => {});
   }
@@ -190,18 +267,21 @@ async function run() {
     viewport: { width: 1280, height: 800 }
   });
 
-  const [jumiaDeals, amazonDeals, btechDeals] = await Promise.all([
+  const [jumia, amazon, amazonResale, noon, btech, breadfast] = await Promise.all([
     scrapeJumia(context),
-    scrapeAmazon(context),
-    scrapeBTech(context)
+    scrapeAmazon(context, 'https://www.amazon.eg/deals', 'amazon', 'أمازون مصر'),
+    scrapeAmazon(context, 'https://www.amazon.eg/s?k=warehouse+deals', 'amazon-resale', 'أمازون Resale'),
+    scrapeNoon(context),
+    scrapeBTech(context),
+    scrapeBreadfast(context)
   ]);
 
   await browser.close();
 
-  const allDeals = [...jumiaDeals, ...amazonDeals, ...btechDeals]
+  const allDeals = [...jumia, ...amazon, ...amazonResale, ...noon, ...btech, ...breadfast]
     .sort((a, b) => b.discount - a.discount);
 
-  console.log(`Total deals scraped: ${allDeals.length}`);
+  console.log(`Total deals: ${allDeals.length}`);
 
   if (allDeals.length > 0) {
     fs.writeFileSync('deals.json', JSON.stringify(allDeals, null, 2), 'utf-8');
