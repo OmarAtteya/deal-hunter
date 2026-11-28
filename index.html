@@ -3,66 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deal Hunter | متجرك المجمّع للبحث والعروض</title>
+  <title>صائد العروض والمتاجر | مصر</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: { extend: { fontFamily: { sans: ['Cairo', 'Inter', 'sans-serif'] } } }
-    };
-  </script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@600;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
     .ltr { direction: ltr; unicode-bidi: isolate; font-family: 'Inter', sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen pb-24 bg-[#070b14] text-slate-100">
+<body class="min-h-screen pb-16 bg-[#070b14] text-slate-100">
 
-  <!-- الهيدر وشريط البحث اللحظي -->
-  <header class="sticky top-0 z-40 bg-[#0b1120]/95 backdrop-blur-xl border-b border-slate-800">
-    <div class="max-w-6xl mx-auto px-3 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow">
-          <i data-lucide="radar" class="w-5 h-5"></i>
+  <!-- الهيدر -->
+  <header class="sticky top-0 z-40 bg-[#0b1120]/95 backdrop-blur-xl border-b border-slate-800/90">
+    <div class="max-w-6xl mx-auto px-3.5 py-3 flex items-center justify-between gap-2">
+      <!-- اللوجو والعنوان -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center shadow-lg shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+          </svg>
         </div>
         <div>
-          <h1 class="text-base font-black text-white leading-none">صائد العروض والمتاجر</h1>
-          <p class="text-[10px] text-emerald-400 font-bold mt-0.5">بحث مباشر في أمازون وجوميا وبي تك</p>
+          <h1 class="text-sm sm:text-base font-black text-white leading-tight">صائد العروض والمتاجر</h1>
+          <p class="text-[10px] text-emerald-400 font-bold">بحث حي في نون وجوميا وبي تك</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
-        <button id="hotDealsBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-600/15 border border-rose-500/40 text-rose-400 text-xs font-black flex items-center gap-1 transition">
-          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
-          <span>اللي نزل دلوقتي</span>
+      <!-- أزرار الاختصارات السريعة -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="hotDealsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-black hover:bg-rose-600 hover:text-white transition">
+          🔥 لقطات
         </button>
-        <button id="cheapBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-black transition">
+        <button id="cheapBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-black hover:bg-amber-500 hover:text-slate-950 transition">
           تحت 500 ج.م
         </button>
       </div>
     </div>
 
     <!-- شريط البحث والفلاتر -->
-    <div class="max-w-6xl mx-auto px-3 pb-3 space-y-2.5">
-      <form id="searchForm" class="relative flex gap-2">
-        <div class="relative flex-1">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="searchInput" type="text" placeholder="ابحث عن أي منتج (موبايل، تيشيرت، شاشة، سماعة)..." class="w-full pr-10 pl-4 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-800 bg-[#111827] text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black transition">بحث</button>
+    <div class="max-w-6xl mx-auto px-3.5 pb-3 space-y-2.5">
+      <form id="searchForm" class="flex gap-2">
+        <input id="searchInput" type="text" value="موبايل" placeholder="اكتب اسم المنتج (موبايل، تيشيرت، شاشة، سماعة)..." class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-800 bg-[#111827] text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black shrink-0 transition">
+          بحث
+        </button>
       </form>
 
-      <!-- أقسام سريعة -->
+      <!-- أقسام جاهزة -->
       <div id="categoryChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-      <!-- فلاتر المتاجر والسعر والترتيب -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
-        <div id="storeChips" class="flex items-center gap-1.5"></div>
-        <input id="maxPriceInput" type="number" placeholder="أقصى سعر" class="w-24 px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-[#111827] text-white ltr text-right" />
-        <select id="sortSelect" class="px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-[#111827] text-white">
+      <!-- فلاتر المتاجر والسعر -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div id="storeChips" class="flex items-center gap-1.5 shrink-0"></div>
+        <input id="maxPriceInput" type="number" placeholder="أقصى سعر" class="w-24 shrink-0 px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-800 bg-[#111827] text-white ltr text-right focus:outline-none focus:border-indigo-500" />
+        <select id="sortSelect" class="shrink-0 px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-800 bg-[#111827] text-white focus:outline-none">
           <option value="relevance">الأكثر صلة</option>
           <option value="price_asc">الأرخص سعراً</option>
           <option value="price_desc">الأغلى سعراً</option>
@@ -72,22 +68,22 @@
     </div>
   </header>
 
-  <!-- حالة التحميل والنتائج -->
-  <main class="max-w-6xl mx-auto px-3 pt-4 space-y-3">
-    <div id="statusBar" class="text-xs font-bold text-slate-400 flex items-center justify-between">
-      <span id="resultsCountText">جاري جلب المنتجات...</span>
+  <!-- النتائج -->
+  <main class="max-w-6xl mx-auto px-3.5 pt-4 space-y-3">
+    <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+      <span id="resultsCountText">جاري البحث...</span>
     </div>
 
-    <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+    <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
   </main>
 
-  <!-- نافذة معاينة المنتج قبل الشراء -->
-  <div id="productModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- نافذة معاينة المنتج جوه تطبيقك -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111827] border border-slate-800 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="relative bg-white p-4 flex items-center justify-center">
         <img id="modalImg" src="" alt="" class="h-52 object-contain" />
-        <button id="closeModalBtn" type="button" class="absolute top-3 left-3 p-2 rounded-full bg-slate-900/80 text-white">
-          <i data-lucide="x" class="w-4 h-4"></i>
+        <button id="closeModalBtn" type="button" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center">
+          ✕
         </button>
       </div>
       <div class="p-4 space-y-3">
@@ -101,8 +97,7 @@
           <span id="modalOldPrice" class="text-xs text-slate-400 line-through ltr"></span>
         </div>
         <a id="modalBuyBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-black flex items-center justify-center gap-2 transition">
-          <span>فتح صفحة المنتج للشراء</span>
-          <i data-lucide="external-link" class="w-4 h-4"></i>
+          فتح صفحة الشراء في المتجر ↗
         </a>
       </div>
     </div>
@@ -110,24 +105,24 @@
 
   <script>
     const CATEGORIES = [
-      { label: 'عروض اليوم', query: 'عروض' },
       { label: 'موبايلات', query: 'موبايل' },
       { label: 'فاشون وملابس', query: 'ملابس' },
       { label: 'لابتوب وشاشات', query: 'لابتوب' },
       { label: 'سماعات وساعات', query: 'سماعة' },
-      { label: 'أجهزة منزلية', query: 'أجهزة منزلية' },
-      { label: 'عطور', query: 'عطور' }
+      { label: 'أجهزة منزلية', query: 'تكييف' },
+      { label: 'عطور', query: 'عطور' },
+      { label: 'بقالة وقهوة', query: 'قهوة' }
     ];
 
     const STORES = [
-      { id: 'all', name: 'كل المتاجر' },
-      { id: 'amazon', name: 'أمازون مصر' },
+      { id: 'all', name: 'الكل' },
+      { id: 'noon', name: 'نون مصر' },
       { id: 'jumia', name: 'جوميا' },
       { id: 'btech', name: 'بي تك' }
     ];
 
     let state = {
-      query: 'عروض',
+      query: 'موبايل',
       store: 'all',
       products: []
     };
@@ -140,7 +135,7 @@
       const grid = document.getElementById('productsGrid');
       const statusText = document.getElementById('resultsCountText');
       statusText.textContent = `جاري البحث في المتاجر عن "${state.query}"...`;
-      grid.innerHTML = Array(6).fill('<div class="h-64 rounded-2xl bg-[#111827] animate-pulse border border-slate-800"></div>').join('');
+      grid.innerHTML = Array(6).fill('<div class="h-60 rounded-2xl bg-[#111827] animate-pulse border border-slate-800"></div>').join('');
 
       const maxP = document.getElementById('maxPriceInput').value.trim();
       const sort = document.getElementById('sortSelect').value;
@@ -148,18 +143,10 @@
       try {
         const params = new URLSearchParams({ q: state.query, maxPrice: maxP, sort });
         const res = await fetch(`/api/search?${params.toString()}`);
-        if (!res.ok) throw new Error('API Error');
         const data = await res.json();
         state.products = data.products || [];
       } catch (e) {
-        // احتياطي: لو لسه مفتوح على GitHub Pages ومتربطش بـ Vercel، يقرأ من deals.json
-        try {
-          const fallback = await fetch('./deals.json?t=' + Date.now());
-          const arr = await fallback.json();
-          state.products = Array.isArray(arr) ? arr.map(x => ({ ...x, price: x.newPrice || x.price })) : [];
-        } catch (err) {
-          state.products = [];
-        }
+        state.products = [];
       }
       renderProducts();
     }
@@ -185,7 +172,7 @@
 
       const grid = document.getElementById('productsGrid');
       if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full bg-[#111827] border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-300">لا توجد نتائج مطابقة — جرب كلمة بحث تانية أو قلل الفلاتر.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-[#111827] border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-300">لا توجد نتائج مطابقة — جرب كلمة بحث تانية أو امسح خانة أقصى سعر.</div>`;
         return;
       }
 
@@ -213,7 +200,6 @@
       `).join('');
 
       window._shownProducts = list;
-      lucide.createIcons();
     }
 
     document.getElementById('searchForm').addEventListener('submit', e => {
@@ -240,7 +226,8 @@
     document.getElementById('maxPriceInput').addEventListener('change', liveSearch);
 
     document.getElementById('hotDealsBtn').addEventListener('click', () => {
-      state.query = 'خصم';
+      state.query = 'عروض';
+      document.getElementById('searchInput').value = 'عروض';
       document.getElementById('sortSelect').value = 'discount';
       liveSearch();
     });
