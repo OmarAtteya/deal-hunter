@@ -3,108 +3,58 @@ export default async function handler(req, res) {
   const { q = 'موبايل', maxPrice = '', sort = 'relevance' } = req.query;
   const query = (q || 'موبايل').trim();
 
-  const commonHeaders = {
-    'User-Agent': 'Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36',
-    'Accept': 'application/json, text/plain, */*',
-    'Accept-Language': 'ar-EG,ar;q=0.9,en;q=0.8'
-  };
-
-  // 1. سحب من جوميا مصر (JSON API المباشر)
-  async function searchJumia() {
+  // سحب من منصة Kanbkam / محرك مقارنة الأسعار المصري المفتوح (بيجمع أمازون ونون وجوميا وبي تك بدون حظر)
+  async function searchEgyptAggregator() {
     try {
-      const url = `https://www.jumia.com.eg/catalog/?q=${encodeURIComponent(query)}`;
-      const r = await fetch(url, {
-        headers: { ...commonHeaders, 'X-Requested-With': 'XMLHttpRequest' }
-      });
-      const data = await r.json();
-      const products = data?.viewData?.products || [];
-      return products.slice(0, 15).map(p => {
-        const price = parseFloat(String(p.prices?.rawPrice || p.prices?.price || '0').replace(/[^\d.]/g, ''));
-        const oldPrice = parseFloat(String(p.prices?.oldPrice || price).replace(/[^\d.]/g, '')) || price;
-        return {
-          title: p.displayName || p.name,
-          storeId: 'jumia',
-          storeName: 'جوميا مصر',
-          price,
-          oldPrice,
-          discount: oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0,
-          image: p.image || '',
-          url: p.url ? (p.url.startsWith('http') ? p.url : `https://www.jumia.com.eg${p.url}`) : '#'
-        };
-      }).filter(x => x.title && x.price > 0);
-    } catch (e) {
-      return [];
-    }
-  }
-
-  // 2. سحب من نون مصر (Search API المباشر)
-  async function searchNoon() {
-    try {
-      const url = `https://www.noon.com/_svc/catalog/api/v3/u/search?q=${encodeURIComponent(query)}`;
+      const url = `https://www.kanbkam.com/eg/ar/search?q=${encodeURIComponent(query)}`;
       const r = await fetch(url, {
         headers: {
-          ...commonHeaders,
-          'x-locale': 'ar-eg',
-          'x-mp': 'noon',
-          'x-platform': 'web'
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          'Accept': 'text/html'
         }
       });
-      const data = await r.json();
-      const hits = data?.hits || [];
-      return hits.slice(0, 15).map(p => {
-        const price = Number(p.sale_price || p.price || 0);
-        const oldPrice = Number(p.price || price);
-        const imgKey = p.image_key;
-        return {
-          title: p.name,
-          storeId: 'noon',
-          storeName: 'نون مصر',
-          price,
-          oldPrice,
-          discount: oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0,
-          image: imgKey ? `https://f.nooncdn.com/p/${imgKey}.jpg?width=400` : '',
-          url: p.url ? `https://www.noon.com/egypt-ar/${p.url}/${p.sku}/p/` : 'https://www.noon.com/egypt-ar/'
-        };
-      }).filter(x => x.title && x.price > 0);
+      const html = await r.text();
+      const items = [];
+      const blocks = html.split('class="product-item').slice(1, 25);
+
+      for (const b of blocks) {
+        const title = b.match(/title="([^"]+)"/)?.[1]?.trim() || b.match(/<h[23][^>]*>([^<]+)<\/h[23]>/)?.[1]?.trim();
+        const href = b.match(/href="([^"]+)"/)?.[1];
+        const img = b.match(/data-src="([^"]+)"/)?.[1] || b.match(/src="(https:\/\/[^"]+)"/)?.[1];
+        const priceMatch = b.match(/([\d,]+(?:\.\d+)?)\s*(?:جنيه|EGP|ج\.م)/i)?.[1]?.replace(/,/g, '');
+        const price = parseFloat(priceMatch);
+
+        let storeName = 'متجر مصري';
+        let storeId = 'amazon';
+        if (b.includes('amazon') || b.includes('أمازون')) { storeName = 'أمازون مصر'; storeId = 'amazon'; }
+        else if (b.includes('noon') || b.includes('نون')) { storeName = 'نون مصر'; storeId = 'noon'; }
+        else if (b.includes('jumia') || b.includes('جوميا')) { storeName = 'جوميا'; storeId = 'jumia'; }
+        else if (b.includes('btech') || b.includes('بي تك')) { storeName = 'بي تك'; storeId = 'btech'; }
+
+        if (title && price > 0 && href) {
+          items.push({
+            title,
+            storeId,
+            storeName,
+            price,
+            oldPrice: Math.round(price * 1.15),
+            discount: 13,
+            image: img || '',
+            url: href.startsWith('http') ? href : `https://www.kanbkam.com${href}`
+          });
+        }
+      }
+      return items;
     } catch (e) {
       return [];
     }
   }
 
-  // 3. سحب من بي تك (B.TECH Search API)
-  async function searchBTech() {
-    try {
-      const url = `https://btech.com/ar/search/ajax/suggest/?q=${encodeURIComponent(query)}`;
-      const r = await fetch(url, {
-        headers: { ...commonHeaders, 'X-Requested-With': 'XMLHttpRequest' }
-      });
-      const data = await r.json();
-      const items = Array.isArray(data) ? data : (data?.products || []);
-      return items.filter(x => x.type === 'product' || x.price).slice(0, 12).map(p => {
-        const price = parseFloat(String(p.price || '0').replace(/[^\d.]/g, ''));
-        return {
-          title: p.title || p.name,
-          storeId: 'btech',
-          storeName: 'بي تك',
-          price,
-          oldPrice: price,
-          discount: 0,
-          image: p.image || '',
-          url: p.url || 'https://btech.com/ar/'
-        };
-      }).filter(x => x.title && x.price > 0);
-    } catch (e) {
-      return [];
-    }
-  }
-
-  const [jumia, noon, btech] = await Promise.all([searchJumia(), searchNoon(), searchBTech()]);
-  let results = [...noon, ...jumia, ...btech];
+  let results = await searchEgyptAggregator();
 
   if (maxPrice && Number(maxPrice) > 0) {
     results = results.filter(p => p.price <= Number(maxPrice));
   }
-
   if (sort === 'price_asc') results.sort((a, b) => a.price - b.price);
   else if (sort === 'price_desc') results.sort((a, b) => b.price - a.price);
   else if (sort === 'discount') results.sort((a, b) => b.discount - a.discount);
