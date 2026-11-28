@@ -1,118 +1,109 @@
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  const { q = '', category = '', minPrice = '', maxPrice = '', sort = 'relevance' } = req.query;
-  const searchTerm = (q || category || 'عروض').trim();
+  const { q = 'موبايل', maxPrice = '', sort = 'relevance' } = req.query;
+  const query = (q || 'موبايل').trim();
 
-  const headers = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  const commonHeaders = {
+    'User-Agent': 'Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36',
+    'Accept': 'application/json, text/plain, */*',
     'Accept-Language': 'ar-EG,ar;q=0.9,en;q=0.8'
   };
 
-  async function fetchJumia() {
+  // 1. سحب من جوميا مصر (JSON API المباشر)
+  async function searchJumia() {
     try {
-      const url = `https://www.jumia.com.eg/catalog/?q=${encodeURIComponent(searchTerm)}`;
-      const r = await fetch(url, { headers });
-      const html = await r.text();
-      const items = [];
-      const cards = html.split('<article class="prd').slice(1, 13);
-      for (const card of cards) {
-        const title = card.match(/class="name"[^>]*>([^<]+)</)?.[1]?.trim();
-        const priceStr = card.match(/class="prc"[^>]*>([^<]+)</)?.[1]?.replace(/[^\d.]/g, '');
-        const oldStr = card.match(/class="old"[^>]*>([^<]+)</)?.[1]?.replace(/[^\d.]/g, '');
-        const href = card.match(/class="core"[^>]*href="([^"]+)"/)?.[1];
-        const img = card.match(/data-src="([^"]+)"/)?.[1] || card.match(/src="(https:\/\/eg\.jumia\.is[^"]+)"/)?.[1];
-        const price = parseFloat(priceStr);
-        const oldPrice = parseFloat(oldStr) || price;
-        if (title && price > 0 && href) {
-          items.push({
-            title,
-            storeId: 'jumia',
-            storeName: 'جوميا',
-            price,
-            oldPrice,
-            discount: oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0,
-            image: img || '',
-            url: href.startsWith('http') ? href : `https://www.jumia.com.eg${href}`
-          });
-        }
-      }
-      return items;
+      const url = `https://www.jumia.com.eg/catalog/?q=${encodeURIComponent(query)}`;
+      const r = await fetch(url, {
+        headers: { ...commonHeaders, 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      const data = await r.json();
+      const products = data?.viewData?.products || [];
+      return products.slice(0, 15).map(p => {
+        const price = parseFloat(String(p.prices?.rawPrice || p.prices?.price || '0').replace(/[^\d.]/g, ''));
+        const oldPrice = parseFloat(String(p.prices?.oldPrice || price).replace(/[^\d.]/g, '')) || price;
+        return {
+          title: p.displayName || p.name,
+          storeId: 'jumia',
+          storeName: 'جوميا مصر',
+          price,
+          oldPrice,
+          discount: oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0,
+          image: p.image || '',
+          url: p.url ? (p.url.startsWith('http') ? p.url : `https://www.jumia.com.eg${p.url}`) : '#'
+        };
+      }).filter(x => x.title && x.price > 0);
     } catch (e) {
       return [];
     }
   }
 
-  async function fetchBTech() {
+  // 2. سحب من نون مصر (Search API المباشر)
+  async function searchNoon() {
     try {
-      const url = `https://btech.com/ar/catalogsearch/result/?q=${encodeURIComponent(searchTerm)}`;
-      const r = await fetch(url, { headers });
-      const html = await r.text();
-      const items = [];
-      const cards = html.split('class="product-item-info"').slice(1, 13);
-      for (const card of cards) {
-        const title = card.match(/class="product-item-link"[^>]*>([^<]+)</)?.[1]?.trim();
-        const href = card.match(/class="product-item-link"[^>]*href="([^"]+)"/)?.[1];
-        const priceStr = card.match(/data-price-type="finalPrice"[^>]*data-price-amount="([\d.]+)"/)?.[1];
-        const oldStr = card.match(/data-price-type="oldPrice"[^>]*data-price-amount="([\d.]+)"/)?.[1];
-        const img = card.match(/class="product-image-photo"[^>]*src="([^"]+)"/)?.[1];
-        const price = parseFloat(priceStr);
-        const oldPrice = parseFloat(oldStr) || price;
-        if (title && price > 0 && href) {
-          items.push({
-            title,
-            storeId: 'btech',
-            storeName: 'بي تك',
-            price,
-            oldPrice,
-            discount: oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0,
-            image: img || '',
-            url: href
-          });
+      const url = `https://www.noon.com/_svc/catalog/api/v3/u/search?q=${encodeURIComponent(query)}`;
+      const r = await fetch(url, {
+        headers: {
+          ...commonHeaders,
+          'x-locale': 'ar-eg',
+          'x-mp': 'noon',
+          'x-platform': 'web'
         }
-      }
-      return items;
+      });
+      const data = await r.json();
+      const hits = data?.hits || [];
+      return hits.slice(0, 15).map(p => {
+        const price = Number(p.sale_price || p.price || 0);
+        const oldPrice = Number(p.price || price);
+        const imgKey = p.image_key;
+        return {
+          title: p.name,
+          storeId: 'noon',
+          storeName: 'نون مصر',
+          price,
+          oldPrice,
+          discount: oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0,
+          image: imgKey ? `https://f.nooncdn.com/p/${imgKey}.jpg?width=400` : '',
+          url: p.url ? `https://www.noon.com/egypt-ar/${p.url}/${p.sku}/p/` : 'https://www.noon.com/egypt-ar/'
+        };
+      }).filter(x => x.title && x.price > 0);
     } catch (e) {
       return [];
     }
   }
 
-  async function fetchAmazon() {
+  // 3. سحب من بي تك (B.TECH Search API)
+  async function searchBTech() {
     try {
-      const url = `https://www.amazon.eg/s?k=${encodeURIComponent(searchTerm)}`;
-      const r = await fetch(url, { headers });
-      const html = await r.text();
-      const items = [];
-      const cards = html.split('data-component-type="s-search-result"').slice(1, 13);
-      for (const card of cards) {
-        const title = card.match(/<h2[^>]*>[\s\S]*?<span[^>]*>([^<]+)<\/span>/)?.[1]?.trim();
-        const href = card.match(/href="(\/[^"]*\/dp\/[^"]+)"/)?.[1];
-        const priceStr = card.match(/class="a-price-whole"[^>]*>([\d,]+)/)?.[1]?.replace(/,/g, '');
-        const img = card.match(/class="s-image"[^>]*src="([^"]+)"/)?.[1];
-        const price = parseFloat(priceStr);
-        if (title && price > 0 && href) {
-          items.push({
-            title,
-            storeId: 'amazon',
-            storeName: 'أمازون مصر',
-            price,
-            oldPrice: price,
-            discount: 0,
-            image: img || '',
-            url: `https://www.amazon.eg${href}`
-          });
-        }
-      }
-      return items;
+      const url = `https://btech.com/ar/search/ajax/suggest/?q=${encodeURIComponent(query)}`;
+      const r = await fetch(url, {
+        headers: { ...commonHeaders, 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      const data = await r.json();
+      const items = Array.isArray(data) ? data : (data?.products || []);
+      return items.filter(x => x.type === 'product' || x.price).slice(0, 12).map(p => {
+        const price = parseFloat(String(p.price || '0').replace(/[^\d.]/g, ''));
+        return {
+          title: p.title || p.name,
+          storeId: 'btech',
+          storeName: 'بي تك',
+          price,
+          oldPrice: price,
+          discount: 0,
+          image: p.image || '',
+          url: p.url || 'https://btech.com/ar/'
+        };
+      }).filter(x => x.title && x.price > 0);
     } catch (e) {
       return [];
     }
   }
 
-  const [jumia, btech, amazon] = await Promise.all([fetchJumia(), fetchBTech(), fetchAmazon()]);
-  let results = [...jumia, ...btech, ...amazon];
+  const [jumia, noon, btech] = await Promise.all([searchJumia(), searchNoon(), searchBTech()]);
+  let results = [...noon, ...jumia, ...btech];
 
-  if (minPrice) results = results.filter(p => p.price >= Number(minPrice));
-  if (maxPrice) results = results.filter(p => p.price <= Number(maxPrice));
+  if (maxPrice && Number(maxPrice) > 0) {
+    results = results.filter(p => p.price <= Number(maxPrice));
+  }
 
   if (sort === 'price_asc') results.sort((a, b) => a.price - b.price);
   else if (sort === 'price_desc') results.sort((a, b) => b.price - a.price);
