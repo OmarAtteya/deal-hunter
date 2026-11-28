@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deal Hunter | صائد العروض مصر</title>
+  <title>Deal Hunter | منصة التسوق وصائد العروض مصر</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -43,24 +43,22 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-20 bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 transition-colors duration-200">
+<body class="min-h-screen pb-24 bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 transition-colors duration-200">
 
-  <!-- Sticky Glass Header -->
-  <header class="sticky top-0 z-40 bg-white/85 dark:bg-[#0b1120]/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80">
+  <!-- الهيدر العلوي -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#0b1120]/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
-      <!-- Brand -->
       <div class="flex items-center gap-2.5">
         <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md">
-          <i data-lucide="megaphone" class="w-5 h-5"></i>
+          <i data-lucide="compass" class="w-5 h-5"></i>
           <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0b1120]"></span>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-none">صائد العروض</h1>
-          <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">تحديث آلي كل <span id="countdownTimer" class="font-bold text-emerald-400 ltr">01:00</span></p>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-none">صائد العروض والمتاجر</h1>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">تصفح شامل + لقطات حية • تحديث آلي <span id="countdownTimer" class="font-bold text-emerald-400 ltr">01:00</span></p>
         </div>
       </div>
 
-      <!-- Actions -->
       <div class="flex items-center gap-1.5">
         <button id="openAddDealBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold transition">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -72,7 +70,7 @@
           <span id="cartCountBadge" class="px-1.5 py-0.2 rounded-full bg-white text-emerald-700 text-[10px] font-black ltr">0</span>
         </button>
 
-        <button id="refreshNowBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition" title="تحديث الآن">
+        <button id="refreshNowBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition" title="تحديث العروض">
           <i id="refreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
         </button>
 
@@ -82,54 +80,170 @@
       </div>
     </div>
 
-    <!-- Search Bar directly in Header (Like 3rrood) -->
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 pb-3">
-      <div class="relative">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input id="dealSearchInput" type="text" autocomplete="off" placeholder="اسم المنتج أو المتجر من أمازون / جوميا / نون / بي تك..." class="w-full pr-10 pl-9 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#111827] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
-        <button id="clearSearchBtn" type="button" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+    <!-- شريط التبديل الرئيسي بين الوضعين (تصفح كل المتاجر vs اللقطات والعروض) -->
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 pb-2.5">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+        <button type="button" id="modeBrowseBtn" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 text-white shadow transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>تصفح المتاجر والأقسام</span>
         </button>
+        <button type="button" id="modeDealsBtn" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-white transition">
+          <i data-lucide="flame" class="w-4 h-4 text-rose-500"></i>
+          <span>اللي نزل دلوقتي ولقطات</span>
+          <span id="liveDealsBadge" class="px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-black ltr">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- شريط البحث الموحد -->
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 pb-3">
+      <div class="relative flex gap-2">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="globalSearchInput" type="text" autocomplete="off" placeholder="اكتب اسم أي منتج (مثال: iPhone 15، تيشيرت، شاشة، قهوة)..." class="w-full pr-10 pl-9 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#111827] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+          <button id="clearSearchBtn" type="button" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 pb-24 space-y-4">
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 space-y-5">
 
-    <!-- Section Title (Like 3rrood "اللي نزل دلوقتي") -->
-    <div class="flex items-center justify-between gap-2">
-      <div>
-        <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-          اللي نزل دلوقتي
+    <!-- ===================================================================== -->
+    <!-- القسم الأول: تصفح كل المتاجر والأقسام بحرية كاملة (Browse & Filter) -->
+    <!-- ===================================================================== -->
+    <section id="sectionBrowse" class="space-y-5">
+
+      <!-- 1. اختيار القسم (موبايلات، فاشون، إلكترونيات، بقالة...) -->
+      <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-indigo-400"></i>
+            ١. اختار القسم اللي محتاجه
+          </h2>
+          <span id="selectedCatBadge" class="text-[11px] font-bold text-indigo-400">كل الأقسام</span>
+        </div>
+
+        <div id="categoriesGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+      </div>
+
+      <!-- 2. فلاتر السعر والترتيب المخصصة للمتاجر -->
+      <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+        <h2 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-cyan-400"></i>
+          ٢. حدد ميزانيتك وطريقة الترتيب (تتطبق تلقائياً جوه المتاجر)
         </h2>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">أسعار نزلت في متاجر مصر في آخر ساعات — قبل ما تخلص</p>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <select id="dealSortSelect" class="px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-200 focus:outline-none">
-          <option value="discount_desc">الأعلى خصماً</option>
-          <option value="price_asc">الأقل سعراً</option>
-          <option value="newest">الأحدث</option>
-        </select>
-        <button id="resetFiltersBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-[#111827] border border-slate-300 dark:border-slate-800 text-xs font-bold text-slate-800 dark:text-white hover:border-indigo-500 transition">
-          شوف الكل
-        </button>
-      </div>
-    </div>
 
-    <!-- Store Chips -->
-    <div id="storeFilterChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">أقل سعر (جنيه)</label>
+            <input id="filterMinPrice" type="number" min="0" placeholder="مثال: 500" class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white ltr text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">أقصى سعر (جنيه)</label>
+            <input id="filterMaxPrice" type="number" min="0" placeholder="مثال: 15000" class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white ltr text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">ترتيب النتائج</label>
+            <select id="filterStoreSort" class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="featured">الأكثر صلة</option>
+              <option value="price_asc">الأقل سعراً أولاً</option>
+              <option value="price_desc">الأعلى سعراً أولاً</option>
+              <option value="discount">أقوى خصومات</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button type="button" id="toggleSuperCheapBtn" class="w-full py-2 px-3 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-black flex items-center justify-center gap-1.5 transition">
+              <span>🔥 لقطات تحت 500 ج.م</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
-    <!-- Deals Grid: 2 Columns on Mobile, 4 Columns on Desktop (Exact 3rrood Layout) -->
-    <div id="dealsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+      <!-- 3. بطاقات فتح المتاجر المباشرة بالفلاتر المحددة -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="store" class="w-4 h-4 text-emerald-400"></i>
+            ٣. افتح أي متجر بالفلاتر اللي اخترتها فوراً
+          </h2>
+          <span class="text-[11px] text-slate-400">9 متاجر متصلة</span>
+        </div>
+
+        <div id="storesLauncherGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- 4. عارض التصفح الداخلي (Iframe Browser Modal) -->
+      <div id="inAppBrowserModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex flex-col">
+        <div class="bg-[#0b1120] border-b border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" id="closeBrowserBtn" class="p-2 rounded-xl bg-slate-800 text-white hover:bg-rose-600 transition">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div class="min-w-0">
+              <p id="browserStoreTitle" class="text-xs sm:text-sm font-black text-white truncate">المتجر</p>
+              <p id="browserUrlDisplay" class="text-[10px] text-slate-400 truncate ltr text-right">https://...</p>
+            </div>
+          </div>
+          <a id="browserExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+            <span>فتح في المتصفح الكامل</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+        <div class="bg-amber-500/15 border-b border-amber-500/30 px-3 py-1.5 text-[11px] text-amber-200 flex items-center justify-between">
+          <span>💡 ملاحظة: لو المتجر منع العرض الداخلي لأسباب الحماية، اضغط على زر "فتح في المتصفح الكامل" بالأعلى.</span>
+        </div>
+        <iframe id="storeIframe" src="about:blank" class="flex-1 w-full bg-white border-0"></iframe>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- القسم الثاني: اللي نزل دلوقتي واللقطات الرخيصة جداً (Live Deals)        -->
+    <!-- ===================================================================== -->
+    <section id="sectionDeals" class="hidden space-y-4">
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+            اللي نزل دلوقتي ولقطات الأسعار
+          </h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">منتجات سعرها نزل بقوة أو عليها خصومات كبيرة — محدثة آلياً</p>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="filterCheapDealsBtn" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-black hover:bg-amber-500/25 transition">
+            🔥 لقطات تحت 500 ج.م
+          </button>
+          <select id="dealSortSelect" class="px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-200 focus:outline-none">
+            <option value="discount_desc">الأعلى خصماً (%)</option>
+            <option value="price_asc">الأرخص سعراً</option>
+            <option value="newest">الأحدث</option>
+          </select>
+          <button id="resetDealsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-white">
+            الكل
+          </button>
+        </div>
+      </div>
+
+      <!-- فلاتر المتاجر للعروض -->
+      <div id="storeFilterChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- شبكة كروت العروض (عمودين على الموبايل) -->
+      <div id="dealsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+
+    </section>
 
   </main>
 
-  <!-- Add Product Modal -->
+  <!-- نافذة إضافة منتج يدوي -->
   <div id="addDealModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">إضافة عرض يدوي</h3>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">إضافة لقطة أو عرض جديد</h3>
         <button id="closeAddDealModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -145,16 +259,16 @@
           <input id="newDealImage" type="url" placeholder="رابط الصورة (اختياري)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-700 bg-slate-900 text-white ltr text-left" />
         </div>
         <input id="newDealUrl" type="url" required placeholder="رابط المنتج في المتجر" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-700 bg-slate-900 text-white ltr text-left" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">إضافة العرض</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">إضافة للقائمة</button>
       </form>
     </div>
   </div>
 
-  <!-- Cart Drawer -->
+  <!-- درج السلة -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex justify-end">
     <div class="bg-white dark:bg-[#0f172a] w-full max-w-md h-full flex flex-col border-r border-slate-800 shadow-2xl">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">سلة العروض المحفوظة</h3>
+        <h3 class="text-base font-extrabold text-white">سلة المنتجات المحفوظة</h3>
         <button id="closeCartDrawerBtn" type="button" class="p-1.5 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
@@ -168,19 +282,23 @@
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- شريط التنقل السفلي للموبايل -->
   <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around">
-    <button type="button" id="dockAllBtn" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-bold text-indigo-400">
-      <i data-lucide="flame" class="w-4 h-4"></i>
-      <span>العروض</span>
+    <button type="button" id="dockBrowseBtn" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-bold text-indigo-400">
+      <i data-lucide="layout-grid" class="w-4 h-4"></i>
+      <span>المتاجر</span>
+    </button>
+    <button type="button" id="dockDealsBtn" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-semibold text-slate-400">
+      <i data-lucide="flame" class="w-4 h-4 text-rose-500"></i>
+      <span>اللقطات</span>
+    </button>
+    <button type="button" id="dockCheapBtn" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-bold text-amber-300">
+      <i data-lucide="tag" class="w-4 h-4"></i>
+      <span>أرخص أسعار</span>
     </button>
     <button type="button" id="dockFavBtn" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-semibold text-slate-400">
       <i data-lucide="heart" class="w-4 h-4"></i>
       <span>المفضلة</span>
-    </button>
-    <button type="button" id="dockAddBtn" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-bold text-white bg-indigo-600 rounded-xl shadow-md">
-      <i data-lucide="plus" class="w-4 h-4"></i>
-      <span>إضافة</span>
     </button>
     <button type="button" id="dockCartBtn" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-semibold text-slate-400">
       <i data-lucide="shopping-bag" class="w-4 h-4"></i>
@@ -188,20 +306,135 @@
     </button>
   </div>
 
-  <!-- Toast -->
+  <!-- إشعار Toast -->
   <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-xl"></div>
 
   <script>
+    // الأقسام الشاملة مع كلمات البحث الذكية لكل متجر
+    const CATEGORIES = [
+      { id: 'all', name: 'كل الأقسام', icon: 'grid', queryAr: '', queryEn: '' },
+      { id: 'mobiles', name: 'موبايلات وتابلت', icon: 'smartphone', queryAr: 'موبايل', queryEn: 'mobile phone' },
+      { id: 'fashion', name: 'فاشون وملابس', icon: 'shirt', queryAr: 'ملابس', queryEn: 'fashion clothing' },
+      { id: 'electronics', name: 'إلكترونيات ولابتوب', icon: 'laptop', queryAr: 'لابتوب', queryEn: 'electronics laptop' },
+      { id: 'appliances', name: 'أجهزة منزلية', icon: 'tv', queryAr: 'أجهزة منزلية', queryEn: 'home appliances' },
+      { id: 'supermarket', name: 'سوبرماركت وبقالة', icon: 'shopping-cart', queryAr: 'بقالة', queryEn: 'grocery' },
+      { id: 'perfumes', name: 'عطور وتجميل', icon: 'sparkles', queryAr: 'عطور', queryEn: 'perfume beauty' },
+      { id: 'watches', name: 'ساعات وإكسسوار', icon: 'watch', queryAr: 'ساعة', queryEn: 'smart watch' },
+      { id: 'home', name: 'المنزل والمطبخ', icon: 'home', queryAr: 'مطبخ', queryEn: 'kitchen home' },
+      { id: 'sports', name: 'رياضة وجيم', icon: 'dumbbell', queryAr: 'رياضة', queryEn: 'sports fitness' },
+      { id: 'gaming', name: 'ألعاب وبلايستيشن', icon: 'gamepad-2', queryAr: 'بلايستيشن', queryEn: 'gaming' },
+      { id: 'deals_only', name: 'تخفيضات اليوم', icon: 'percent', queryAr: 'عروض', queryEn: 'deals' }
+    ];
+
+    // تعريف المتاجر الـ 9 وبناء روابط البحث والفلترة الديناميكية لكل متجر
     const STORES = [
-      { id: 'amazon', name: 'أمازون مصر', url: 'https://www.amazon.eg/deals' },
-      { id: 'jumia', name: 'جوميا', url: 'https://www.jumia.com.eg/flash-sales/' },
-      { id: 'noon', name: 'نون مصر', url: 'https://www.noon.com/egypt-en/' },
-      { id: 'btech', name: 'بي تك', url: 'https://btech.com/ar/offers.html' }
+      {
+        id: 'amazon',
+        name: 'أمازون مصر',
+        subtitle: 'كل المنتجات + فلاتر السعر',
+        badge: `<span class="w-8 h-8 rounded-lg bg-[#232F3E] text-white font-black text-sm flex items-center justify-center">a</span>`,
+        buildUrl: (q, minP, maxP, sort) => {
+          const url = new URL('https://www.amazon.eg/s');
+          if (q) url.searchParams.set('k', q);
+          else return 'https://www.amazon.eg/deals';
+          if (minP) url.searchParams.set('low-price', minP);
+          if (maxP) url.searchParams.set('high-price', maxP);
+          if (sort === 'price_asc') url.searchParams.set('s', 'price-asc-rank');
+          if (sort === 'price_desc') url.searchParams.set('s', 'price-desc-rank');
+          return url.toString();
+        }
+      },
+      {
+        id: 'noon',
+        name: 'نون مصر',
+        subtitle: 'تصفح شامل + ترتيب بالسعر',
+        badge: `<span class="w-8 h-8 rounded-lg bg-[#FEEE00] text-slate-900 font-black text-sm flex items-center justify-center">n</span>`,
+        buildUrl: (q, minP, maxP, sort) => {
+          const base = q ? `https://www.noon.com/egypt-ar/search/?q=${encodeURIComponent(q)}` : 'https://www.noon.com/egypt-ar/';
+          const url = new URL(base);
+          if (minP) url.searchParams.set('price[min]', minP);
+          if (maxP) url.searchParams.set('price[max]', maxP);
+          if (sort === 'price_asc') url.searchParams.set('sort[by]', 'price'), url.searchParams.set('sort[dir]', 'asc');
+          if (sort === 'price_desc') url.searchParams.set('sort[by]', 'price'), url.searchParams.set('sort[dir]', 'desc');
+          return url.toString();
+        }
+      },
+      {
+        id: 'jumia',
+        name: 'جوميا مصر',
+        subtitle: 'فلاش سيل + كل الأقسام',
+        badge: `<span class="w-8 h-8 rounded-lg bg-[#F68B1E] text-white font-black text-sm flex items-center justify-center">★</span>`,
+        buildUrl: (q, minP, maxP, sort) => {
+          const base = q ? `https://www.jumia.com.eg/catalog/?q=${encodeURIComponent(q)}` : 'https://www.jumia.com.eg/flash-sales/';
+          const url = new URL(base);
+          if (minP || maxP) url.searchParams.set('price', `${minP || 0}-${maxP || 999999}`);
+          if (sort === 'price_asc') url.searchParams.set('sort', 'lowest-price');
+          if (sort === 'price_desc') url.searchParams.set('sort', 'highest-price');
+          return url.toString();
+        }
+      },
+      {
+        id: 'btech',
+        name: 'بي تك (B.TECH)',
+        subtitle: 'موبايلات وأجهزة منزلية',
+        badge: `<span class="w-8 h-8 rounded-lg bg-[#0057B8] text-white font-black text-sm flex items-center justify-center">B</span>`,
+        buildUrl: (q, minP, maxP, sort) => {
+          if (!q) return 'https://btech.com/ar/offers.html';
+          const url = new URL('https://btech.com/ar/catalogsearch/result/');
+          url.searchParams.set('q', q);
+          if (sort === 'price_asc') url.searchParams.set('product_list_order', 'price'), url.searchParams.set('product_list_dir', 'asc');
+          return url.toString();
+        }
+      },
+      {
+        id: 'amazon-resale',
+        name: 'أمازون Resale',
+        subtitle: 'منتجات أوبن بوكس بخصومات',
+        badge: `<span class="w-8 h-8 rounded-lg bg-[#78350F] text-amber-300 font-black text-sm flex items-center justify-center">📦</span>`,
+        buildUrl: (q, minP, maxP, sort) => {
+          const url = new URL('https://www.amazon.eg/s');
+          url.searchParams.set('k', q ? `${q} warehouse` : 'warehouse deals');
+          if (minP) url.searchParams.set('low-price', minP);
+          if (maxP) url.searchParams.set('high-price', maxP);
+          if (sort === 'price_asc') url.searchParams.set('s', 'price-asc-rank');
+          return url.toString();
+        }
+      },
+      {
+        id: 'noon-minutes',
+        name: 'نون Minutes',
+        subtitle: 'توصيل فوري في 15 دقيقة',
+        badge: `<span class="w-8 h-8 rounded-lg bg-[#FACC15] text-slate-900 font-black text-sm flex items-center justify-center">⏱</span>`,
+        buildUrl: (q) => q ? `https://minutes.noon.com/egypt-en/search/?q=${encodeURIComponent(q)}` : 'https://minutes.noon.com/egypt-en/deal-zone/'
+      },
+      {
+        id: 'amazon-now',
+        name: 'أمازون Now',
+        subtitle: 'بقالة وتوصيل سريع',
+        badge: `<span class="w-8 h-8 rounded-lg bg-[#0284C7] text-white font-black text-sm flex items-center justify-center">⚡</span>`,
+        buildUrl: (q) => q ? `https://www.amazon.eg/s?k=${encodeURIComponent(q)}&i=grocery` : 'https://www.amazon.eg/alm/storefront?almBrandId=QW1hem9uIEZyZXNo'
+      },
+      {
+        id: 'breadfast',
+        name: 'بريدفاست',
+        subtitle: 'سوبرماركت ومخبوزات وقهوة',
+        badge: `<span class="w-8 h-8 rounded-lg bg-[#E11D48] text-white font-black text-sm flex items-center justify-center">🥐</span>`,
+        buildUrl: () => 'https://www.breadfast.com/en/offers/'
+      },
+      {
+        id: 'talabat',
+        name: 'طلبات مارت',
+        subtitle: 'مطاعم وسوبرماركت وعروض',
+        badge: `<span class="w-8 h-8 rounded-lg bg-[#FF5A00] text-white font-black text-sm flex items-center justify-center">t</span>`,
+        buildUrl: () => 'https://www.talabat.com/egypt'
+      }
     ];
 
     let state = {
-      theme: 'dark',
-      selectedStore: 'all',
+      mode: 'browse', // 'browse' أو 'deals'
+      selectedCategory: 'all',
+      superCheapOnly: false,
+      selectedDealStore: 'all',
       favOnly: false,
       secondsLeft: 60,
       deals: [],
@@ -210,13 +443,13 @@
     };
 
     try {
-      const saved = JSON.parse(localStorage.getItem('deal_hunter_v3') || '{}');
+      const saved = JSON.parse(localStorage.getItem('deal_hunter_v4') || '{}');
       state.favorites = saved.favorites || [];
       state.cart = saved.cart || [];
     } catch (e) {}
 
     function saveState() {
-      localStorage.setItem('deal_hunter_v3', JSON.stringify({
+      localStorage.setItem('deal_hunter_v4', JSON.stringify({
         favorites: state.favorites,
         cart: state.cart
       }));
@@ -234,26 +467,95 @@
       window._tt = setTimeout(() => t.classList.add('hidden'), 2500);
     }
 
-    function getStoreBadge(storeId) {
-      const icons = {
-        'amazon': `<span class="w-6 h-6 rounded-md bg-[#232F3E] text-white font-black text-xs flex items-center justify-center shadow">a</span>`,
-        'jumia': `<span class="w-6 h-6 rounded-md bg-[#F68B1E] text-white font-black text-xs flex items-center justify-center shadow">★</span>`,
-        'noon': `<span class="w-6 h-6 rounded-md bg-[#FEEE00] text-slate-900 font-black text-xs flex items-center justify-center shadow">n</span>`,
-        'btech': `<span class="w-6 h-6 rounded-md bg-[#0057B8] text-white font-black text-xs flex items-center justify-center shadow">B</span>`
-      };
-      return icons[storeId] || `<span class="w-6 h-6 rounded-md bg-indigo-600 text-white font-black text-xs flex items-center justify-center shadow">🛒</span>`;
+    // التبديل بين وضع "تصفح المتاجر" ووضع "اللقطات والعروض"
+    function switchMode(newMode) {
+      state.mode = newMode;
+      const isBrowse = newMode === 'browse';
+      document.getElementById('sectionBrowse').classList.toggle('hidden', !isBrowse);
+      document.getElementById('sectionDeals').classList.toggle('hidden', isBrowse);
+
+      const bBtn = document.getElementById('modeBrowseBtn');
+      const dBtn = document.getElementById('modeDealsBtn');
+      if (isBrowse) {
+        bBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 text-white shadow transition';
+        dBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-white transition';
+        renderBrowseSection();
+      } else {
+        dBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-black bg-rose-600 text-white shadow transition';
+        bBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-white transition';
+        renderDealsSection();
+      }
     }
 
-    function timeAgo(ts) {
-      if (!ts) return 'الآن';
-      const diffMins = Math.max(1, Math.floor((Date.now() - ts) / 60000));
-      if (diffMins < 60) return `من ${diffMins} د`;
-      const diffHours = Math.floor(diffMins / 60);
-      if (diffHours < 24) return `من ${diffHours} س`;
-      return `من ${Math.floor(diffHours / 24)} ي`;
+    // بناء وتحديث قسم تصفح المتاجر والأقسام
+    function renderBrowseSection() {
+      // 1. رسم الأقسام
+      const catGrid = document.getElementById('categoriesGrid');
+      catGrid.innerHTML = CATEGORIES.map(cat => {
+        const active = state.selectedCategory === cat.id;
+        return `
+          <button type="button" data-cat-id="${cat.id}" class="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-xl border text-center transition ${active ? 'bg-indigo-600 border-indigo-500 text-white shadow-md' : 'bg-slate-50 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400'}">
+            <i data-lucide="${cat.icon}" class="w-4 h-4 ${active ? 'text-white' : 'text-indigo-400'}"></i>
+            <span class="text-[11px] font-bold leading-tight">${cat.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeCatObj = CATEGORIES.find(c => c.id === state.selectedCategory) || CATEGORIES[0];
+      document.getElementById('selectedCatBadge').textContent = activeCatObj.name;
+
+      // 2. تجهيز الكلمة المفتاحية والفلاتر لتمريرها للمتاجر
+      const userSearch = document.getElementById('globalSearchInput').value.trim();
+      const finalQuery = userSearch || activeCatObj.queryAr;
+      const minP = document.getElementById('filterMinPrice').value.trim();
+      const maxP = state.superCheapOnly ? '500' : document.getElementById('filterMaxPrice').value.trim();
+      const sort = document.getElementById('filterStoreSort').value;
+
+      // 3. رسم بطاقات المتاجر مع الرابط المفلتر الجاهز
+      const storesGrid = document.getElementById('storesLauncherGrid');
+      storesGrid.innerHTML = STORES.map(st => {
+        const targetUrl = st.buildUrl(finalQuery, minP, maxP, sort);
+        const filterSummary = [
+          finalQuery ? `بحث: "${finalQuery}"` : 'الصفحة الرئيسية/العروض',
+          maxP ? `حتى ${maxP} ج.م` : '',
+          sort === 'price_asc' ? 'الأرخص أولاً' : ''
+        ].filter(Boolean).join(' • ');
+
+        return `
+          <div class="card-pro bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3 shadow-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                ${st.badge}
+                <div>
+                  <h3 class="text-sm font-black text-slate-900 dark:text-white">${st.name}</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">${st.subtitle}</p>
+                </div>
+              </div>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 mt-1.5"></span>
+            </div>
+
+            <div class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-900/90 text-[10px] font-semibold text-indigo-400 truncate">
+              ${escapeHtml(filterSummary)}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" data-open-internal="${escapeHtml(targetUrl)}" data-store-name="${escapeHtml(st.name)}" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>فتح هنا</span>
+              </button>
+              <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
+                <span>تصفح مباشر</span>
+                <i data-lucide="arrow-up-left" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
     }
 
-    // قراءة العروض تلقائياً من ملف deals.json
+    // قراءة العروض الحية من ملف deals.json
     async function loadLiveDeals(manual = false) {
       const icon = document.getElementById('refreshIcon');
       icon.classList.add('animate-spin');
@@ -269,56 +571,58 @@
               return {
                 id: item.id || 'deal-' + idx,
                 title: item.title || item.name || 'عرض مميز',
-                storeId: item.storeId || (item.store || '').toLowerCase().includes('jumia') ? 'jumia' : (item.store || '').toLowerCase().includes('tech') ? 'btech' : (item.store || '').toLowerCase().includes('noon') ? 'noon' : 'amazon',
+                storeId: item.storeId || 'amazon',
                 storeName: item.storeName || item.store || 'متجر إلكتروني',
                 newPrice: newP,
                 oldPrice: oldP,
                 discount: disc,
                 image: item.image || '',
                 url: item.url || '#',
-                timestamp: item.timestamp || (item.updatedAt ? new Date(item.updatedAt).getTime() : Date.now())
+                timestamp: item.timestamp || Date.now()
               };
             });
-            if (manual) showToast(`تم تحديث ${state.deals.length} عرض بنجاح`);
+            document.getElementById('liveDealsBadge').textContent = state.deals.length;
+            if (manual) showToast(`تم تحديث ${state.deals.length} عرض`);
           }
         }
-      } catch (err) {
-        if (manual) showToast('تعذر الاتصال بملف البيانات');
-      } finally {
+      } catch (err) {} finally {
         state.secondsLeft = 60;
-        renderDeals();
+        if (state.mode === 'deals') renderDealsSection();
         setTimeout(() => icon.classList.remove('animate-spin'), 400);
       }
     }
 
-    function renderStoreChips() {
-      const box = document.getElementById('storeFilterChips');
+    function timeAgo(ts) {
+      if (!ts) return 'الآن';
+      const diffMins = Math.max(1, Math.floor((Date.now() - ts) / 60000));
+      if (diffMins < 60) return `من ${diffMins} د`;
+      const diffHours = Math.floor(diffMins / 60);
+      return diffHours < 24 ? `من ${diffHours} س` : `من ${Math.floor(diffHours / 24)} ي`;
+    }
+
+    function renderDealsSection() {
+      const chipsBox = document.getElementById('storeFilterChips');
       const chips = [
         { id: 'all', name: 'الكل', count: state.deals.length },
-        ...STORES.map(s => ({
+        ...STORES.slice(0, 6).map(s => ({
           id: s.id,
           name: s.name,
           count: state.deals.filter(d => d.storeId === s.id).length
         }))
       ];
-      box.innerHTML = chips.map(c => {
-        const active = state.selectedStore === c.id;
-        return `
-          <button type="button" data-store-chip="${c.id}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'}">
-            ${c.name} <span class="opacity-75 ltr">(${c.count})</span>
-          </button>
-        `;
-      }).join('');
-    }
+      chipsBox.innerHTML = chips.map(c => `
+        <button type="button" data-deal-store="${c.id}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${state.selectedDealStore === c.id ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-[#111827] text-slate-300 border-slate-800'}">
+          ${c.name} <span class="opacity-75 ltr">(${c.count})</span>
+        </button>
+      `).join('');
 
-    function renderDeals() {
-      renderStoreChips();
-      const q = document.getElementById('dealSearchInput').value.trim().toLowerCase();
+      const q = document.getElementById('globalSearchInput').value.trim().toLowerCase();
       const sort = document.getElementById('dealSortSelect').value;
 
       let list = state.deals.filter(d => {
-        if (state.selectedStore !== 'all' && d.storeId !== state.selectedStore) return false;
+        if (state.selectedDealStore !== 'all' && d.storeId !== state.selectedDealStore) return false;
         if (state.favOnly && !state.favorites.includes(d.id)) return false;
+        if (state.superCheapOnly && d.newPrice > 500) return false;
         if (q && !(`${d.title} ${d.storeName}`.toLowerCase().includes(q))) return false;
         return true;
       });
@@ -332,18 +636,14 @@
       const grid = document.getElementById('dealsGrid');
       if (!list.length) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-3">
-            <p class="text-sm font-bold text-slate-800 dark:text-white">مفيش عروض معروضة حالياً</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">تأكد من تشغيل السكريبت على GitHub Actions لملء ملف العروض، أو اضغط على أي متجر لتصفح عروضه الرسمية:</p>
-            <div class="flex flex-wrap justify-center gap-2 pt-2">
-              ${STORES.map(s => `<a href="${s.url}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-indigo-600 transition">${s.name} ↗</a>`).join('')}
-            </div>
+          <div class="col-span-full bg-white dark:bg-[#111827] rounded-2xl border border-slate-800 p-8 text-center space-y-3">
+            <p class="text-sm font-bold text-white">مفيش عروض مسجلة هنا حالياً</p>
+            <p class="text-xs text-slate-400">تقدر ترجع لتبويب "تصفح المتاجر والأقسام" وتبحث في كل المتاجر بحرية، أو تشغل السيرفر من GitHub Actions.</p>
           </div>
         `;
         return;
       }
 
-      // تصميم كروت مطابقة لشكل "عروض مطرقعة"
       grid.innerHTML = list.map(d => {
         const isFav = state.favorites.includes(d.id);
         const imgHtml = d.image
@@ -351,49 +651,31 @@
           : `<div class="w-full h-36 sm:h-44 flex items-center justify-center text-slate-300"><i data-lucide="package" class="w-10 h-10"></i></div>`;
 
         return `
-          <article class="card-pro group bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800/90 overflow-hidden flex flex-col justify-between shadow-sm">
-            <!-- الجزء العلوي: صورة المنتج على خلفية بيضاء + شارات الخصم -->
+          <article class="card-pro group bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between shadow-sm">
             <div class="relative bg-white p-2 flex items-center justify-center">
-              <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="block w-full">
-                ${imgHtml}
-              </a>
-
-              <!-- شارات الخصم أعلى اليمين -->
+              <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="block w-full">${imgHtml}</a>
               <div class="absolute top-2 right-2 flex flex-col gap-1 items-end">
                 ${d.discount > 0 ? `<span class="px-2 py-0.5 rounded-md bg-emerald-700 text-white text-[10px] sm:text-xs font-black ltr shadow">↓ ${d.discount}%</span>` : ''}
-                ${d.discount >= 25 ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold shadow-xs">🔥 أقل سعر</span>` : ''}
+                ${d.newPrice <= 500 ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold">🔥 لقطة رخيصة</span>` : ''}
               </div>
-
-              <!-- زر المفضلة أعلى اليسار -->
-              <button type="button" data-fav-id="${d.id}" class="absolute top-2 left-2 p-1.5 rounded-full bg-slate-100/90 hover:bg-rose-100 text-slate-500 ${isFav ? 'text-rose-500' : ''} transition">
+              <button type="button" data-fav-id="${d.id}" class="absolute top-2 left-2 p-1.5 rounded-full bg-slate-100/90 text-slate-500 ${isFav ? 'text-rose-500' : ''}">
                 <i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'fill-rose-500' : ''}"></i>
               </button>
-
-              <!-- أيقونة المتجر أسفل اليسار -->
-              <div class="absolute bottom-2 left-2">
-                ${getStoreBadge(d.storeId)}
-              </div>
             </div>
-
-            <!-- الجزء السفلي: اسم المنتج + السعر + المتجر والوقت -->
-            <div class="p-3 flex-1 flex flex-col justify-between gap-2.5 bg-slate-50 dark:bg-[#0f172a]">
-              <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2 hover:text-indigo-400 transition">
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2 bg-slate-50 dark:bg-[#0f172a]">
+              <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-2 hover:text-indigo-400">
                 ${escapeHtml(d.title)}
               </a>
-
               <div class="space-y-2">
-                <!-- السعر الحالي والقديم -->
                 <div class="flex items-baseline gap-2 flex-wrap">
                   <span class="text-base sm:text-lg font-black text-slate-900 dark:text-white ltr">${Number(d.newPrice).toLocaleString()} <span class="text-[11px] font-bold">ج.م</span></span>
                   ${d.oldPrice > d.newPrice ? `<span class="text-[11px] text-slate-400 line-through ltr">${Number(d.oldPrice).toLocaleString()} ج.م</span>` : ''}
                 </div>
-
-                <!-- اسم المتجر والتوقيت + زر السلة -->
-                <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
-                  <span class="font-bold text-slate-700 dark:text-slate-300 truncate">${escapeHtml(d.storeName)}</span>
-                  <div class="flex items-center gap-1.5 shrink-0">
+                <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+                  <span class="font-bold text-slate-300 truncate">${escapeHtml(d.storeName)}</span>
+                  <div class="flex items-center gap-1.5">
                     <span>${timeAgo(d.timestamp)}</span>
-                    <button type="button" data-add-cart="${d.id}" class="p-1 rounded-md bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500 hover:text-white transition" title="إضافة للسلة">
+                    <button type="button" data-add-cart="${d.id}" class="p-1 rounded-md bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500 hover:text-white">
                       <i data-lucide="shopping-bag" class="w-3 h-3"></i>
                     </button>
                   </div>
@@ -432,30 +714,77 @@
       document.getElementById('cartTotalEgp').textContent = `${total.toLocaleString()} ج.م`;
     }
 
-    // Events
-    document.getElementById('refreshNowBtn').addEventListener('click', () => loadLiveDeals(true));
-    document.getElementById('dealSearchInput').addEventListener('input', e => {
+    // مستمعات الأحداث
+    document.getElementById('modeBrowseBtn').addEventListener('click', () => switchMode('browse'));
+    document.getElementById('modeDealsBtn').addEventListener('click', () => switchMode('deals'));
+
+    document.getElementById('globalSearchInput').addEventListener('input', e => {
       document.getElementById('clearSearchBtn').classList.toggle('hidden', !e.target.value);
-      renderDeals();
+      if (state.mode === 'browse') renderBrowseSection();
+      else renderDealsSection();
     });
     document.getElementById('clearSearchBtn').addEventListener('click', () => {
-      document.getElementById('dealSearchInput').value = '';
+      document.getElementById('globalSearchInput').value = '';
       document.getElementById('clearSearchBtn').classList.add('hidden');
-      renderDeals();
-    });
-    document.getElementById('dealSortSelect').addEventListener('change', renderDeals);
-    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-      state.selectedStore = 'all';
-      state.favOnly = false;
-      document.getElementById('dealSearchInput').value = '';
-      renderDeals();
+      if (state.mode === 'browse') renderBrowseSection();
+      else renderDealsSection();
     });
 
-    document.getElementById('storeFilterChips').addEventListener('click', e => {
-      const btn = e.target.closest('[data-store-chip]');
+    document.getElementById('categoriesGrid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat-id]');
       if (!btn) return;
-      state.selectedStore = btn.dataset.storeChip;
-      renderDeals();
+      state.selectedCategory = btn.dataset.catId;
+      renderBrowseSection();
+    });
+
+    ['filterMinPrice', 'filterMaxPrice', 'filterStoreSort'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderBrowseSection);
+    });
+
+    document.getElementById('toggleSuperCheapBtn').addEventListener('click', e => {
+      state.superCheapOnly = !state.superCheapOnly;
+      e.currentTarget.classList.toggle('bg-amber-500', state.superCheapOnly);
+      e.currentTarget.classList.toggle('text-slate-900', state.superCheapOnly);
+      renderBrowseSection();
+      showToast(state.superCheapOnly ? 'تم تفعيل فلتر اللقطات تحت 500 جنيه' : 'تم إلغاء حد الـ 500 جنيه');
+    });
+
+    // فتح المتجر داخل التطبيق (Iframe)
+    document.getElementById('storesLauncherGrid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-open-internal]');
+      if (!btn) return;
+      const url = btn.dataset.openInternal;
+      const name = btn.dataset.storeName;
+      document.getElementById('browserStoreTitle').textContent = name;
+      document.getElementById('browserUrlDisplay').textContent = url;
+      document.getElementById('browserExternalLink').href = url;
+      document.getElementById('storeIframe').src = url;
+      document.getElementById('inAppBrowserModal').classList.remove('hidden');
+    });
+    document.getElementById('closeBrowserBtn').addEventListener('click', () => {
+      document.getElementById('inAppBrowserModal').classList.add('hidden');
+      document.getElementById('storeIframe').src = 'about:blank';
+    });
+
+    // أحداث قسم العروض
+    document.getElementById('filterCheapDealsBtn').addEventListener('click', e => {
+      state.superCheapOnly = !state.superCheapOnly;
+      e.currentTarget.classList.toggle('bg-amber-500', state.superCheapOnly);
+      e.currentTarget.classList.toggle('text-slate-900', state.superCheapOnly);
+      renderDealsSection();
+    });
+    document.getElementById('dealSortSelect').addEventListener('change', renderDealsSection);
+    document.getElementById('resetDealsBtn').addEventListener('click', () => {
+      state.selectedDealStore = 'all';
+      state.superCheapOnly = false;
+      state.favOnly = false;
+      renderDealsSection();
+    });
+    document.getElementById('storeFilterChips').addEventListener('click', e => {
+      const btn = e.target.closest('[data-deal-store]');
+      if (!btn) return;
+      state.selectedDealStore = btn.dataset.dealStore;
+      renderDealsSection();
     });
 
     document.getElementById('dealsGrid').addEventListener('click', e => {
@@ -464,7 +793,7 @@
         const id = favBtn.dataset.favId;
         state.favorites = state.favorites.includes(id) ? state.favorites.filter(x => x !== id) : [...state.favorites, id];
         saveState();
-        renderDeals();
+        renderDealsSection();
         showToast('تم تحديث المفضلة');
         return;
       }
@@ -480,13 +809,11 @@
       }
     });
 
+    // أزرار الهيدر والسلة والموبايل
+    document.getElementById('refreshNowBtn').addEventListener('click', () => loadLiveDeals(true));
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.classList.toggle('dark', state.theme === 'dark');
-      document.getElementById('themeIcon').setAttribute('data-lucide', state.theme === 'dark' ? 'sun' : 'moon');
-      lucide.createIcons();
+      document.documentElement.classList.toggle('dark');
     });
-
     document.getElementById('openAddDealBtn').addEventListener('click', () => {
       document.getElementById('newDealStore').innerHTML = STORES.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
       document.getElementById('addDealModal').classList.remove('hidden');
@@ -507,9 +834,10 @@
         url: document.getElementById('newDealUrl').value.trim(),
         timestamp: Date.now()
       });
-      renderDeals();
+      document.getElementById('liveDealsBadge').textContent = state.deals.length;
       e.target.reset();
       document.getElementById('addDealModal').classList.add('hidden');
+      switchMode('deals');
       showToast('تمت إضافة العرض');
     });
 
@@ -521,12 +849,19 @@
       if (rem) { state.cart = state.cart.filter(c => c.id !== rem.dataset.remCart); saveState(); renderCart(); }
     });
 
-    document.getElementById('dockAllBtn').addEventListener('click', () => { state.favOnly = false; state.selectedStore = 'all'; renderDeals(); });
-    document.getElementById('dockFavBtn').addEventListener('click', () => { state.favOnly = !state.favOnly; renderDeals(); showToast(state.favOnly ? 'عرض المفضلة' : 'عرض الكل'); });
-    document.getElementById('dockAddBtn').addEventListener('click', () => document.getElementById('openAddDealBtn').click());
+    document.getElementById('dockBrowseBtn').addEventListener('click', () => switchMode('browse'));
+    document.getElementById('dockDealsBtn').addEventListener('click', () => switchMode('deals'));
+    document.getElementById('dockCheapBtn').addEventListener('click', () => {
+      state.superCheapOnly = true;
+      switchMode('deals');
+      showToast('عرض أرخص الأسعار (تحت 500 ج.م)');
+    });
+    document.getElementById('dockFavBtn').addEventListener('click', () => {
+      state.favOnly = !state.favOnly;
+      switchMode('deals');
+    });
     document.getElementById('dockCartBtn').addEventListener('click', () => document.getElementById('openCartBtn').click());
 
-    // Timer
     setInterval(() => {
       state.secondsLeft -= 1;
       if (state.secondsLeft <= 0) {
@@ -538,8 +873,8 @@
       }
     }, 1000);
 
-    // تشغيل فوري عند الفتح
     renderCart();
+    renderBrowseSection();
     loadLiveDeals(false);
   </script>
 </body>
