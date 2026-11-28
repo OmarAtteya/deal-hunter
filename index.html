@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deal Hunter | متجرك المجمع للعروض والمنتجات</title>
+  <title>Deal Hunter | متجرك المجمّع للبحث والعروض</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -19,64 +19,69 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
   </style>
 </head>
-<body class="min-h-screen pb-24 bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100">
+<body class="min-h-screen pb-24 bg-[#070b14] text-slate-100">
 
-  <!-- الهيدر وشريط البحث -->
-  <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#0b1120]/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800">
+  <!-- الهيدر وشريط البحث اللحظي -->
+  <header class="sticky top-0 z-40 bg-[#0b1120]/95 backdrop-blur-xl border-b border-slate-800">
     <div class="max-w-6xl mx-auto px-3 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow">
-          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <i data-lucide="radar" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="text-base font-black text-slate-900 dark:text-white leading-none">المتجر المجمّع</h1>
-          <p class="text-[10px] text-emerald-400 font-bold mt-0.5"><span id="totalCountLabel">0</span> منتج متاح للتصفح والفلترة</p>
+          <h1 class="text-base font-black text-white leading-none">صائد العروض والمتاجر</h1>
+          <p class="text-[10px] text-emerald-400 font-bold mt-0.5">بحث مباشر في أمازون وجوميا وبي تك</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5">
-        <button id="hotDealsToggleBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-600/15 border border-rose-500/40 text-rose-400 text-xs font-black flex items-center gap-1 transition">
+        <button id="hotDealsBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-600/15 border border-rose-500/40 text-rose-400 text-xs font-black flex items-center gap-1 transition">
           <i data-lucide="flame" class="w-3.5 h-3.5"></i>
           <span>اللي نزل دلوقتي</span>
         </button>
-        <button id="cheapToggleBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-black flex items-center gap-1 transition">
-          <span>تحت 500 ج.م</span>
-        </button>
-        <button id="refreshBtn" type="button" class="p-2 rounded-xl bg-indigo-600 text-white" title="تحديث">
-          <i id="refreshIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+        <button id="cheapBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-black transition">
+          تحت 500 ج.م
         </button>
       </div>
     </div>
 
-    <!-- البحث داخل المنتجات -->
+    <!-- شريط البحث والفلاتر -->
     <div class="max-w-6xl mx-auto px-3 pb-3 space-y-2.5">
-      <div class="relative">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
-        <input id="searchInput" type="text" placeholder="ابحث جوه المنتجات (مثال: موبايل، سامسونج، تيشيرت، شاشة)..." class="w-full pr-10 pl-4 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#111827] text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-      </div>
+      <form id="searchForm" class="relative flex gap-2">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="ابحث عن أي منتج (موبايل، تيشيرت، شاشة، سماعة)..." class="w-full pr-10 pl-4 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-800 bg-[#111827] text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black transition">بحث</button>
+      </form>
 
-      <!-- فلاتر الأقسام -->
+      <!-- أقسام سريعة -->
       <div id="categoryChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-      <!-- فلاتر المتاجر + السعر -->
+      <!-- فلاتر المتاجر والسعر والترتيب -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
         <div id="storeChips" class="flex items-center gap-1.5"></div>
-        <select id="sortSelect" class="mr-auto px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-[#111827] text-white">
-          <option value="newest">الأحدث نزولاً</option>
+        <input id="maxPriceInput" type="number" placeholder="أقصى سعر" class="w-24 px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-[#111827] text-white ltr text-right" />
+        <select id="sortSelect" class="px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-[#111827] text-white">
+          <option value="relevance">الأكثر صلة</option>
           <option value="price_asc">الأرخص سعراً</option>
           <option value="price_desc">الأغلى سعراً</option>
-          <option value="discount_desc">أكبر نسبة خصم</option>
+          <option value="discount">أقوى خصم</option>
         </select>
       </div>
     </div>
   </header>
 
-  <!-- شبكة المنتجات جوه موقعك إنت -->
-  <main class="max-w-6xl mx-auto px-3 pt-4">
+  <!-- حالة التحميل والنتائج -->
+  <main class="max-w-6xl mx-auto px-3 pt-4 space-y-3">
+    <div id="statusBar" class="text-xs font-bold text-slate-400 flex items-center justify-between">
+      <span id="resultsCountText">جاري جلب المنتجات...</span>
+    </div>
+
     <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
   </main>
 
-  <!-- نافذة معاينة المنتج جوه تطبيقك قبل الشراء -->
+  <!-- نافذة معاينة المنتج قبل الشراء -->
   <div id="productModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111827] border border-slate-800 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="relative bg-white p-4 flex items-center justify-center">
@@ -96,7 +101,7 @@
           <span id="modalOldPrice" class="text-xs text-slate-400 line-through ltr"></span>
         </div>
         <a id="modalBuyBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-black flex items-center justify-center gap-2 transition">
-          <span>الذهاب لصفحة الشراء في المتجر</span>
+          <span>فتح صفحة المنتج للشراء</span>
           <i data-lucide="external-link" class="w-4 h-4"></i>
         </a>
       </div>
@@ -104,149 +109,159 @@
   </div>
 
   <script>
-    const CATEGORIES = ['الكل', 'موبايلات', 'فاشون', 'إلكترونيات', 'أجهزة وعروض', 'عروض اليوم'];
+    const CATEGORIES = [
+      { label: 'عروض اليوم', query: 'عروض' },
+      { label: 'موبايلات', query: 'موبايل' },
+      { label: 'فاشون وملابس', query: 'ملابس' },
+      { label: 'لابتوب وشاشات', query: 'لابتوب' },
+      { label: 'سماعات وساعات', query: 'سماعة' },
+      { label: 'أجهزة منزلية', query: 'أجهزة منزلية' },
+      { label: 'عطور', query: 'عطور' }
+    ];
+
     const STORES = [
       { id: 'all', name: 'كل المتاجر' },
-      { id: 'amazon', name: 'أمازون' },
+      { id: 'amazon', name: 'أمازون مصر' },
       { id: 'jumia', name: 'جوميا' },
       { id: 'btech', name: 'بي تك' }
     ];
 
     let state = {
-      products: [],
-      category: 'الكل',
+      query: 'عروض',
       store: 'all',
-      hotOnly: false,
-      cheapOnly: false
+      products: []
     };
 
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    async function loadProducts() {
-      const icon = document.getElementById('refreshIcon');
-      icon.classList.add('animate-spin');
+    async function liveSearch() {
+      const grid = document.getElementById('productsGrid');
+      const statusText = document.getElementById('resultsCountText');
+      statusText.textContent = `جاري البحث في المتاجر عن "${state.query}"...`;
+      grid.innerHTML = Array(6).fill('<div class="h-64 rounded-2xl bg-[#111827] animate-pulse border border-slate-800"></div>').join('');
+
+      const maxP = document.getElementById('maxPriceInput').value.trim();
+      const sort = document.getElementById('sortSelect').value;
+
       try {
-        const res = await fetch('./deals.json?t=' + Date.now());
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) state.products = data;
+        const params = new URLSearchParams({ q: state.query, maxPrice: maxP, sort });
+        const res = await fetch(`/api/search?${params.toString()}`);
+        if (!res.ok) throw new Error('API Error');
+        const data = await res.json();
+        state.products = data.products || [];
+      } catch (e) {
+        // احتياطي: لو لسه مفتوح على GitHub Pages ومتربطش بـ Vercel، يقرأ من deals.json
+        try {
+          const fallback = await fetch('./deals.json?t=' + Date.now());
+          const arr = await fallback.json();
+          state.products = Array.isArray(arr) ? arr.map(x => ({ ...x, price: x.newPrice || x.price })) : [];
+        } catch (err) {
+          state.products = [];
         }
-      } catch (e) {}
-      render();
-      setTimeout(() => icon.classList.remove('animate-spin'), 400);
+      }
+      renderProducts();
     }
 
-    function render() {
-      // رسم الأقسام
+    function renderChips() {
       document.getElementById('categoryChips').innerHTML = CATEGORIES.map(c => `
-        <button type="button" data-cat="${c}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${state.category === c ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-[#111827] text-slate-300 border-slate-800'}">
-          ${c}
+        <button type="button" data-q="${c.query}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${state.query === c.query ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-[#111827] text-slate-300 border-slate-800'}">
+          ${c.label}
         </button>
       `).join('');
 
-      // رسم المتاجر
       document.getElementById('storeChips').innerHTML = STORES.map(s => `
         <button type="button" data-store="${s.id}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${state.store === s.id ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-[#111827] text-slate-300 border-slate-800'}">
           ${s.name}
         </button>
       `).join('');
+    }
 
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const sort = document.getElementById('sortSelect').value;
-
-      let list = state.products.filter(p => {
-        if (state.category !== 'الكل' && p.category !== state.category) return false;
-        if (state.store !== 'all' && p.storeId !== state.store) return false;
-        if (state.hotOnly && (p.discount || 0) < 15) return false;
-        if (state.cheapOnly && (p.newPrice || 0) > 500) return false;
-        if (q && !(`${p.title} ${p.storeName} ${p.category}`.toLowerCase().includes(q))) return false;
-        return true;
-      });
-
-      list.sort((a, b) => {
-        if (sort === 'price_asc') return a.newPrice - b.newPrice;
-        if (sort === 'price_desc') return b.newPrice - a.newPrice;
-        if (sort === 'discount_desc') return (b.discount || 0) - (a.discount || 0);
-        return (b.timestamp || 0) - (a.timestamp || 0);
-      });
-
-      document.getElementById('totalCountLabel').textContent = list.length;
+    function renderProducts() {
+      renderChips();
+      let list = state.products.filter(p => state.store === 'all' || p.storeId === state.store);
+      document.getElementById('resultsCountText').textContent = `تم العثور على ${list.length} منتج لـ "${state.query}"`;
 
       const grid = document.getElementById('productsGrid');
       if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full bg-[#111827] border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-300">لا توجد منتجات مطابقة حالياً — جرب مسح الفلاتر أو تشغيل التحديث من GitHub Actions.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-[#111827] border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-300">لا توجد نتائج مطابقة — جرب كلمة بحث تانية أو قلل الفلاتر.</div>`;
         return;
       }
 
-      // كروت المنتجات جوه موقعك إنت (الضغط يفتح تفاصيل المنتج جوه تطبيقك الأول)
       grid.innerHTML = list.map((p, idx) => `
-        <article data-open-idx="${idx}" class="cursor-pointer group bg-[#111827] rounded-2xl border border-slate-800 hover:border-indigo-500 overflow-hidden flex flex-col justify-between transition">
+        <article data-idx="${idx}" class="cursor-pointer group bg-[#111827] rounded-2xl border border-slate-800 hover:border-indigo-500 overflow-hidden flex flex-col justify-between transition">
           <div class="relative bg-white p-2 flex items-center justify-center">
             <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" loading="lazy" class="w-full h-36 sm:h-44 object-contain p-1 group-hover:scale-105 transition" />
             ${p.discount > 0 ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-emerald-700 text-white text-[10px] font-black ltr">↓ ${p.discount}%</span>` : ''}
-            ${p.newPrice <= 500 ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold">🔥 لقطة</span>` : ''}
+            ${p.price <= 500 ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold">🔥 لقطة</span>` : ''}
           </div>
           <div class="p-3 flex-1 flex flex-col justify-between gap-2 bg-[#0f172a]">
             <h3 class="text-xs sm:text-sm font-bold text-slate-100 line-clamp-2">${escapeHtml(p.title)}</h3>
             <div class="space-y-1.5">
               <div class="flex items-baseline gap-2 flex-wrap">
-                <span class="text-base font-black text-white ltr">${Number(p.newPrice).toLocaleString()} <span class="text-[10px]">ج.م</span></span>
-                ${p.oldPrice > p.newPrice ? `<span class="text-[10px] text-slate-400 line-through ltr">${Number(p.oldPrice).toLocaleString()}</span>` : ''}
+                <span class="text-base font-black text-white ltr">${Number(p.price).toLocaleString()} <span class="text-[10px]">ج.م</span></span>
+                ${p.oldPrice > p.price ? `<span class="text-[10px] text-slate-400 line-through ltr">${Number(p.oldPrice).toLocaleString()}</span>` : ''}
               </div>
               <div class="pt-1.5 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
                 <span class="font-bold text-indigo-400">${escapeHtml(p.storeName)}</span>
-                <span>${escapeHtml(p.category || '')}</span>
+                <span>معاينة ↗</span>
               </div>
             </div>
           </div>
         </article>
       `).join('');
 
-      window._currentList = list;
+      window._shownProducts = list;
       lucide.createIcons();
     }
 
-    // الأحداث
-    document.getElementById('categoryChips').addEventListener('click', e => {
-      const btn = e.target.closest('[data-cat]');
-      if (btn) { state.category = btn.dataset.cat; render(); }
+    document.getElementById('searchForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const val = document.getElementById('searchInput').value.trim();
+      if (val) { state.query = val; liveSearch(); }
     });
+
+    document.getElementById('categoryChips').addEventListener('click', e => {
+      const btn = e.target.closest('[data-q]');
+      if (btn) {
+        state.query = btn.dataset.q;
+        document.getElementById('searchInput').value = state.query;
+        liveSearch();
+      }
+    });
+
     document.getElementById('storeChips').addEventListener('click', e => {
       const btn = e.target.closest('[data-store]');
-      if (btn) { state.store = btn.dataset.store; render(); }
-    });
-    document.getElementById('searchInput').addEventListener('input', render);
-    document.getElementById('sortSelect').addEventListener('change', render);
-    document.getElementById('refreshBtn').addEventListener('click', loadProducts);
-
-    document.getElementById('hotDealsToggleBtn').addEventListener('click', e => {
-      state.hotOnly = !state.hotOnly;
-      e.currentTarget.classList.toggle('bg-rose-600', state.hotOnly);
-      e.currentTarget.classList.toggle('text-white', state.hotOnly);
-      render();
+      if (btn) { state.store = btn.dataset.store; renderProducts(); }
     });
 
-    document.getElementById('cheapToggleBtn').addEventListener('click', e => {
-      state.cheapOnly = !state.cheapOnly;
-      e.currentTarget.classList.toggle('bg-amber-500', state.cheapOnly);
-      e.currentTarget.classList.toggle('text-slate-900', state.cheapOnly);
-      render();
+    document.getElementById('sortSelect').addEventListener('change', liveSearch);
+    document.getElementById('maxPriceInput').addEventListener('change', liveSearch);
+
+    document.getElementById('hotDealsBtn').addEventListener('click', () => {
+      state.query = 'خصم';
+      document.getElementById('sortSelect').value = 'discount';
+      liveSearch();
     });
 
-    // فتح تفاصيل المنتج جوه التطبيق نفسه
+    document.getElementById('cheapBtn').addEventListener('click', () => {
+      document.getElementById('maxPriceInput').value = '500';
+      document.getElementById('sortSelect').value = 'price_asc';
+      liveSearch();
+    });
+
     document.getElementById('productsGrid').addEventListener('click', e => {
-      const card = e.target.closest('[data-open-idx]');
+      const card = e.target.closest('[data-idx]');
       if (!card) return;
-      const p = window._currentList[Number(card.dataset.openIdx)];
+      const p = window._shownProducts[Number(card.dataset.idx)];
       if (!p) return;
       document.getElementById('modalImg').src = p.image || '';
-      document.getElementById('modalStore').textContent = `${p.storeName} • ${p.category || ''}`;
+      document.getElementById('modalStore').textContent = p.storeName;
       document.getElementById('modalDiscount').textContent = p.discount > 0 ? `خصم ${p.discount}%` : 'سعر مميز';
       document.getElementById('modalTitle').textContent = p.title;
-      document.getElementById('modalPrice').textContent = `${Number(p.newPrice).toLocaleString()} ج.م`;
-      document.getElementById('modalOldPrice').textContent = p.oldPrice > p.newPrice ? `${Number(p.oldPrice).toLocaleString()} ج.م` : '';
+      document.getElementById('modalPrice').textContent = `${Number(p.price).toLocaleString()} ج.م`;
+      document.getElementById('modalOldPrice').textContent = p.oldPrice > p.price ? `${Number(p.oldPrice).toLocaleString()} ج.م` : '';
       document.getElementById('modalBuyBtn').href = p.url;
       document.getElementById('productModal').classList.remove('hidden');
     });
@@ -255,7 +270,7 @@
       document.getElementById('productModal').classList.add('hidden');
     });
 
-    loadProducts();
+    liveSearch();
   </script>
 </body>
 </html>
