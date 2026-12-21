@@ -1,0 +1,29 @@
+{
+  "name": "deal-hunter-engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Deal Hunter: price ingestion, deal detection and Telegram auto-posting",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "crawler": "tsx src/index.ts crawler",
+    "sender": "tsx src/index.ts sender",
+    "bot": "tsx src/index.ts bot",
+    "demo": "tsx scripts/demo.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@grammyjs/auto-retry": "^2.0.2",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "grammy": "^1.30.0",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
