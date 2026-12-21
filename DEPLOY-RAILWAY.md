@@ -10,7 +10,11 @@
 
 ## الخطوة 1: الكود على GitHub ✅
 
-الخطوة دي خلصت. الكود موجود في مستودع خاص على حسابك: **github.com/OmarAtteya/deal-hunter**
+الخطوة دي خلصت. الكود موجود في مستودعك **github.com/OmarAtteya/deal-hunter**، على فرع (Branch) اسمه `platform`.
+
+علشان Railway يلاقيه، اختار **واحدة** من دول:
+- **الأسهل:** افتح [Pull Request #1](https://github.com/OmarAtteya/deal-hunter/pull/1)، واضغط **Merge pull request** وبعدين **Confirm**. الملفات الجديدة بتتضاف جنب الموجودين ومش بتغيّر أي حاجة قديمة.
+- **أو:** في Railway، من **Settings** وبعدين **Source**، غيّر الـ Branch لـ `platform`.
 
 ---
 
