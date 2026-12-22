@@ -1,0 +1,35 @@
+# Local stack: docker compose up -d   (schema is applied automatically on first start)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: dealhunter
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+
+  crawler:
+    build: .
+    command: ["npx", "tsx", "src/index.ts", "crawler"]
+    env_file: ./engine/.env
+    environment: { DATABASE_URL: postgres://postgres:postgres@db:5432/dealhunter }
+    depends_on: [db]
+
+  sender:
+    build: .
+    command: ["npx", "tsx", "src/index.ts", "sender"]
+    env_file: ./engine/.env
+    environment: { DATABASE_URL: postgres://postgres:postgres@db:5432/dealhunter }
+    depends_on: [db]
+
+  bot:
+    build: .
+    command: ["npx", "tsx", "src/index.ts", "bot"]
+    env_file: ./engine/.env
+    environment: { DATABASE_URL: postgres://postgres:postgres@db:5432/dealhunter }
+    depends_on: [db]
+
+volumes:
+  pgdata:
