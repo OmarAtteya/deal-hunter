@@ -49,7 +49,7 @@
 | `TELEGRAM_BOT_TOKEN` | التوكن اللي خدته من BotFather |
 | `TELEGRAM_CHANNEL_ID` | `-1005921976292` |
 | `TELEGRAM_BOT_USERNAME` | `DealsHunterEG_bot` |
-| `TELEGRAM_DRY_RUN` | `true` (يعني تجربة. الرسائل بتتكتب في الـ Logs ومش بتروح القناة) |
+| `TELEGRAM_PAUSE` | (اختياري) `true` يوقف النشر مؤقتاً. من غيره النشر شغال |
 
 3. اضغط **Deploy** (أو **Apply changes**) لو ظهر.
 
@@ -72,7 +72,7 @@
    - `discovery tick` ومعاها أرقام زي `"seen": 120`. دي بتتكرر كل 5 دقايق على كل المتاجر.
 2. افتح تيليجرام، وابعت `/start` لـ @DealsHunterEG_bot. المفروض يرد عليك برسالة ترحيب.
 
-**لما كله يبقى تمام:** غيّر `TELEGRAM_DRY_RUN` لـ `false`. من ساعتها الصفقات هتتنشر في القناة لوحدها.
+**النشر في القناة شغال تلقائي** (بحد أقصى 20 منشور في الساعة). متغير `TELEGRAM_DRY_RUN` القديم مبقاش له تأثير.
 
 ---
 

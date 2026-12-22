@@ -43,16 +43,18 @@ async function main() {
   const tasks: Promise<unknown>[] = [];
   if (has('web')) startHttpServer(config.port);
   if (has('crawler')) {
-    const paths = Object.fromEntries(STORES.filter((s) => s.enabled).map((s) => [s.code, s.discover]));
-    tasks.push(runDiscoveryLoop(adapters, paths, config.discover.everyMinutes, ac.signal));
-    const crawlCodes = config.crawl.stores.length ? config.crawl.stores : STORES.filter((s) => s.enabled && s.adapter === 'schema').map((s) => s.code);
+    // Browser-rendered stores get their own loop so their slower scans never delay the fast ones
+    const paths = (render: boolean) => Object.fromEntries(STORES.filter((s) => s.enabled && !!s.render === render).map((s) => [s.code, s.discover]));
+    tasks.push(runDiscoveryLoop(adapters, paths(false), config.discover.everyMinutes, ac.signal, 'discovery'));
+    tasks.push(runDiscoveryLoop(adapters, paths(true), config.discover.everyMinutes, ac.signal, 'discoveryBrowser'));
+    const crawlCodes = config.crawl.stores.length ? config.crawl.stores : STORES.filter((s) => s.enabled && s.adapter === 'schema' && !s.render && !s.listingOnly).map((s) => s.code);
     const crawlAdapters = Object.fromEntries(Object.entries(adapters).filter(([code]) => crawlCodes.includes(code)));
     if (Object.keys(crawlAdapters).length) {
       tasks.push(runCrawlerLoop(crawlAdapters, config.crawl.intervalSeconds, config.crawl.batchSize, ac.signal));
     }
   }
   if (has('sender')) {
-    if (config.telegram.dryRun) log.warn('TELEGRAM_DRY_RUN=true: messages are printed in the logs, not sent');
+    if (config.telegram.dryRun) log.warn('TELEGRAM_PAUSE=true: messages are printed in the logs, not sent');
     runtime.sender = config.telegram.dryRun || !config.telegram.token ? 'dry run (messages only in logs)' : 'live';
     tasks.push(runSenderLoop(createTelegramClient(), ac.signal));
   }

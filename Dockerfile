@@ -9,6 +9,10 @@ RUN npm run build
 
 # Stage 2: engine
 FROM node:22-alpine
+# Headless Chromium for stores that draw prices with JavaScript (Noon, Carrefour, ...).
+# Opened one page at a time and closed when idle (see engine/src/adapters/render.ts).
+RUN apk add --no-cache chromium nss freetype harfbuzz ttf-freefont
+ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 WORKDIR /app/engine
 COPY engine/package.json engine/package-lock.json ./
 RUN npm ci

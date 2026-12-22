@@ -3,6 +3,8 @@ import { parsePrice } from '../lib/money.ts';
 import { fetchHtml, sleep, jitter } from './http.ts';
 import { AdapterBlockedError, type OfferSnapshot, type StockStatus, type StoreAdapter } from './types.ts';
 import type { StoreDef } from '../stores.ts';
+import { renderHtml } from './render.ts';
+import { parseCardProducts, parseDomProduct, parseEmbeddedProducts } from './extract.ts';
 
 /**
  * Generic adapter for any store that publishes schema.org Product data (JSON-LD or microdata).
@@ -166,8 +168,20 @@ function sitemapUrls(xml: string): string[] {
   return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]!.replace(/&amp;/g, '&'));
 }
 
+/** Best product on a single product page: schema.org, then embedded JSON, then the DOM. */
+export function parseProductPage(html: string, url: string): OfferSnapshot | undefined {
+  const schema = parseSchemaProducts(html, url)[0];
+  if (schema) return schema;
+  const embedded = parseEmbeddedProducts(html, url);
+  // On a product page the main product is usually the first; ignore pages that are really listings
+  if (embedded.length >= 1 && embedded.length <= 3) return { ...embedded[0]!, url };
+  return parseDomProduct(html, url) ?? undefined;
+}
+
 export function createSchemaAdapter(store: StoreDef, opts: { maxProductPagesPerListing?: number } = {}): StoreAdapter {
-  const maxPages = opts.maxProductPagesPerListing ?? 30;
+  // Rendering a page costs far more than a plain request: read fewer product pages per run
+  const maxPages = opts.maxProductPagesPerListing ?? (store.render ? 8 : 30);
+  const page = (url: string) => (store.render ? renderHtml(store.code, url) : fetchHtml(store.code, url));
   const origin = new URL(store.baseUrl).origin;
   const sitemapCursor = { i: 0 };
 
@@ -177,8 +191,8 @@ export function createSchemaAdapter(store: StoreDef, opts: { maxProductPagesPerL
     let lastErr: unknown;
     for (const u of urls.slice(0, maxPages)) {
       try {
-        const html = await fetchHtml(store.code, u);
-        const p = parseSchemaProducts(html, u)[0];
+        const html = await page(u);
+        const p = html ? parseProductPage(html, u) : undefined;
         if (p) out.push({ ...p, url: u });
       } catch (e) {
         lastErr = e;
@@ -188,7 +202,7 @@ export function createSchemaAdapter(store: StoreDef, opts: { maxProductPagesPerL
     }
     if (!out.length && lastErr) throw lastErr; // surface the real reason in crawl_runs
     if (!out.length && !urls.length) throw new Error('listing page has no product links matching the store pattern');
-    if (!out.length) throw new Error(`${Math.min(urls.length, maxPages)} product pages fetched but none had schema.org price data`);
+    if (!out.length) throw new Error(`${Math.min(urls.length, maxPages)} product pages ${store.render ? 'rendered' : 'fetched'} but no price found on them`);
     return out;
   }
 
@@ -199,8 +213,8 @@ export function createSchemaAdapter(store: StoreDef, opts: { maxProductPagesPerL
     async fetchOffers(refs) {
       const out = new Map<string, OfferSnapshot | null>();
       for (const ref of refs) {
-        const html = await fetchHtml(store.code, ref.url);
-        const p = html ? parseSchemaProducts(html, ref.url)[0] : undefined;
+        const html = await page(ref.url);
+        const p = html ? parseProductPage(html, ref.url) : undefined;
         out.set(ref.storeSku, p ? { ...p, storeSku: ref.storeSku, url: ref.url } : null);
         await sleep(jitter(2500));
       }
@@ -235,11 +249,21 @@ export function createSchemaAdapter(store: StoreDef, opts: { maxProductPagesPerL
         return readProductPages(urls.slice(start, start + maxPages));
       }
       const pageUrl = path.startsWith('http') ? path : origin + path;
-      const html = await fetchHtml(store.code, pageUrl);
-      // Some listing pages embed an ItemList of full Products: use them directly (1 request)
+      const html = await page(pageUrl);
+      // Listing pages often carry every product already (1 request instead of 30):
+      // schema.org ItemList, then embedded JSON, then product cards with prices
       const inline = parseSchemaProducts(html, pageUrl);
       if (inline.length >= 3) return inline;
-      return readProductPages(extractProductLinks(html, pageUrl, store.productUrl));
+      const embedded = parseEmbeddedProducts(html, pageUrl);
+      if (embedded.length >= 3) return embedded;
+      const cards = parseCardProducts(html, pageUrl, store.productUrl);
+      if (cards.length >= 3) return cards;
+      const links = extractProductLinks(html, pageUrl, store.productUrl);
+      if (!links.length) {
+        const kb = Math.round(html.length / 1024);
+        throw new Error(`listing page has no products or product links (${kb} KB${store.render ? ', rendered' : ''}${/__NEXT_DATA__/.test(html) ? ', has __NEXT_DATA__' : ''})`);
+      }
+      return readProductPages(links);
     },
   };
 }

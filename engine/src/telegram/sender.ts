@@ -2,6 +2,7 @@ import { GrammyError } from 'grammy';
 import { pool } from '../lib/db.ts';
 import { log } from '../lib/log.ts';
 import { sleep } from '../adapters/http.ts';
+import { config } from '../config.ts';
 import { EXPIRED_SUFFIX, type TelegramPayload } from './format.ts';
 import type { TelegramClient } from './client.ts';
 
@@ -21,13 +22,20 @@ export async function sendDueAlerts(client: TelegramClient, limit = 20): Promise
   const c = await pool.connect();
   try {
     await c.query('BEGIN');
-    const { rows } = await c.query<{ id: number; chat_id: number; payload: TelegramPayload; attempts: number; user_id: number | null }>(
-      `SELECT id, chat_id, payload, attempts, user_id FROM telegram_alerts
+    const postedLastHour = (await c.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM telegram_alerts WHERE kind = 'channel_post' AND status = 'sent' AND sent_at > now() - interval '1 hour'`)).rows[0]?.n ?? 0;
+    const channelRoom = Math.max(0, config.telegram.channelMaxPerHour - postedLastHour);
+    const { rows } = await c.query<{ id: number; chat_id: number; kind: string; payload: TelegramPayload; attempts: number; user_id: number | null }>(
+      `SELECT id, chat_id, kind, payload, attempts, user_id FROM telegram_alerts
         WHERE status = 'queued' AND scheduled_for <= now()
+          AND (kind <> 'channel_post' OR $2 > 0)
         ORDER BY (kind = 'channel_post') DESC, scheduled_for
-        LIMIT $1 FOR UPDATE SKIP LOCKED`, [limit]);
+        LIMIT $1 FOR UPDATE SKIP LOCKED`, [limit, channelRoom]);
+
+    let channelLeft = channelRoom;
 
     for (const a of rows) {
+      if (a.kind === 'channel_post' && channelLeft-- <= 0) continue;
       const wait = (lastSentAt.get(a.chat_id) ?? 0) + PER_CHAT_GAP_MS - Date.now();
       if (wait > 0) await sleep(wait);
       try {

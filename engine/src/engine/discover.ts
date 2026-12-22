@@ -52,13 +52,13 @@ export async function discoverOnce(adapters: Record<string, StoreAdapter>, paths
   return totals;
 }
 
-export async function runDiscoveryLoop(adapters: Record<string, StoreAdapter>, pathsByStore: Record<string, string[]>, everyMinutes: number, signal?: AbortSignal) {
-  log.info('discovery started', { pathsByStore, everyMinutes });
+export async function runDiscoveryLoop(adapters: Record<string, StoreAdapter>, pathsByStore: Record<string, string[]>, everyMinutes: number, signal?: AbortSignal, name: 'discovery' | 'discoveryBrowser' = 'discovery') {
+  log.info('discovery started', { name, pathsByStore, everyMinutes });
   while (!signal?.aborted) {
     try {
       const r = await discoverOnce(adapters, pathsByStore);
-      runtime.discovery = { ticks: runtime.discovery.ticks + 1, lastTickAt: new Date().toISOString(), last: r };
-      log.info('discovery tick', r);
+      runtime[name] = { ticks: runtime[name].ticks + 1, lastTickAt: new Date().toISOString(), last: r };
+      log.info('discovery tick', { name, ...r });
     } catch (e) {
       log.error('discovery crashed', { error: e instanceof Error ? e.message : String(e) });
     }

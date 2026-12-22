@@ -12,7 +12,11 @@ export const config = {
   telegram: {
     token: opt('TELEGRAM_BOT_TOKEN'),
     channelId: opt('TELEGRAM_CHANNEL_ID'),
-    dryRun: (process.env.TELEGRAM_DRY_RUN ?? 'true') !== 'false',
+    // Live by default. The old TELEGRAM_DRY_RUN variable is ignored on purpose (it was left
+    // at "true" in Railway). Set TELEGRAM_PAUSE=true to stop sending without a redeploy of code.
+    dryRun: process.env.TELEGRAM_PAUSE === 'true',
+    // Safety cap so a burst of new deals can't flood the channel; extras wait for the next hour.
+    channelMaxPerHour: Number(process.env.CHANNEL_MAX_PER_HOUR ?? 20),
   },
   // Public URL of THIS service (buy buttons -> /go/:id). On Railway it defaults to the generated domain.
   siteUrl: env('SITE_URL', process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : 'http://localhost:3000').replace(/\/$/, ''),

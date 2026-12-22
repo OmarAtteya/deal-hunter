@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { listProducts, newDeals, storeStats } from './api.ts';
 import { runtime } from './status.ts';
+import { browserAllowed, chromiumPath, memoryMb, renderStats } from './adapters/render.ts';
 import { config } from './config.ts';
 
 // Built website (web/dist). Served at "/" so one Railway service = site + API + bot.
@@ -45,7 +46,7 @@ export function startHttpServer(port: number) {
         const { rows: [c] } = await pool.query(`SELECT (SELECT count(*)::int FROM telegram_channels WHERE is_active) AS channels,
             (SELECT count(*)::int FROM offers WHERE is_active) AS offers, (SELECT count(*)::int FROM deals WHERE status = 'active') AS deals,
             (SELECT count(*)::int FROM telegram_alerts WHERE status = 'sent') AS sent, (SELECT count(*)::int FROM telegram_alerts WHERE status = 'failed') AS failed`);
-        return json(res, { now: new Date().toISOString(), ...runtime, telegram: { tokenSet: !!config.telegram.token, dryRun: config.telegram.dryRun, ...c } }, 0);
+        return json(res, { now: new Date().toISOString(), ...runtime, browser: { installed: !!chromiumPath, allowed: browserAllowed, memoryMb, ...renderStats }, telegram: { tokenSet: !!config.telegram.token, dryRun: config.telegram.dryRun, ...c } }, 0);
       }
       if (url.pathname === '/api/stores') return json(res, { now: new Date().toISOString(), stores: await storeStats() }, 0);
       const m = url.pathname.match(/^\/go\/(\d+)\/?$/);
