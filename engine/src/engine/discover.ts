@@ -3,6 +3,7 @@ import { log } from '../lib/log.ts';
 import { sleep } from '../adapters/http.ts';
 import type { StoreAdapter } from '../adapters/types.ts';
 import { ingestSnapshot, upsertOffer } from './ingest.ts';
+import { runtime } from '../status.ts';
 
 /**
  * Discovery: read category / flash-sale LISTING pages (one request = ~40 prices).
@@ -38,6 +39,7 @@ export async function discoverOnce(adapters: Record<string, StoreAdapter>, paths
           }
         }
         await pool.query(`INSERT INTO crawl_runs (store_id, job_type, finished_at, items_ok) VALUES ($1, 'listing', now(), $2)`, [store.id, snaps.length]);
+        log.info('discovery page done', { store: store.code, path, products: snaps.length });
       } catch (e) {
         totals.failedPages++;
         await pool.query(`INSERT INTO crawl_runs (store_id, job_type, finished_at, items_failed, error_sample) VALUES ($1, 'listing', now(), 1, $2)`,
@@ -54,7 +56,9 @@ export async function runDiscoveryLoop(adapters: Record<string, StoreAdapter>, p
   log.info('discovery started', { pathsByStore, everyMinutes });
   while (!signal?.aborted) {
     try {
-      log.info('discovery tick', await discoverOnce(adapters, pathsByStore));
+      const r = await discoverOnce(adapters, pathsByStore);
+      runtime.discovery = { ticks: runtime.discovery.ticks + 1, lastTickAt: new Date().toISOString(), last: r };
+      log.info('discovery tick', r);
     } catch (e) {
       log.error('discovery crashed', { error: e instanceof Error ? e.message : String(e) });
     }

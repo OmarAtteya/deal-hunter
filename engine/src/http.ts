@@ -7,6 +7,8 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { listProducts, newDeals, storeStats } from './api.ts';
+import { runtime } from './status.ts';
+import { config } from './config.ts';
 
 // Built website (web/dist). Served at "/" so one Railway service = site + API + bot.
 const WEB_DIST = [process.env.WEB_DIST, '../../web/dist', '../web/dist']
@@ -39,7 +41,13 @@ export function startHttpServer(port: number) {
         const since = url.searchParams.get('since');
         return json(res, { now: new Date().toISOString(), deals: await newDeals(since ? new Date(since) : undefined) }, 5);
       }
-      if (url.pathname === '/api/stores') return json(res, { stores: await storeStats() }, 60);
+      if (url.pathname === '/api/status') {
+        const { rows: [c] } = await pool.query(`SELECT (SELECT count(*)::int FROM telegram_channels WHERE is_active) AS channels,
+            (SELECT count(*)::int FROM offers WHERE is_active) AS offers, (SELECT count(*)::int FROM deals WHERE status = 'active') AS deals,
+            (SELECT count(*)::int FROM telegram_alerts WHERE status = 'sent') AS sent, (SELECT count(*)::int FROM telegram_alerts WHERE status = 'failed') AS failed`);
+        return json(res, { now: new Date().toISOString(), ...runtime, telegram: { tokenSet: !!config.telegram.token, dryRun: config.telegram.dryRun, ...c } }, 0);
+      }
+      if (url.pathname === '/api/stores') return json(res, { now: new Date().toISOString(), stores: await storeStats() }, 0);
       const m = url.pathname.match(/^\/go\/(\d+)\/?$/);
       if (m) {
         const offerId = Number(m[1]);

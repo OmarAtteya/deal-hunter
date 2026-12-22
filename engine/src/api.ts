@@ -96,7 +96,11 @@ export async function storeStats() {
   const { rows } = await pool.query(
     `SELECT s.code, s.name_ar, s.name_en, s.brand_color AS color, s.is_active,
             (SELECT count(*)::int FROM offers o WHERE o.store_id = s.id AND o.is_active) AS offers,
-            (SELECT max(finished_at) FROM crawl_runs r WHERE r.store_id = s.id AND r.items_ok > 0) AS last_ok
+            (SELECT max(finished_at) FROM crawl_runs r WHERE r.store_id = s.id AND r.items_ok > 0) AS last_ok,
+            (SELECT count(*)::int FROM crawl_runs r WHERE r.store_id = s.id AND r.started_at > now() - interval '1 hour') AS runs_1h,
+            (SELECT count(*)::int FROM crawl_runs r WHERE r.store_id = s.id AND r.started_at > now() - interval '1 hour' AND r.items_failed > 0) AS failed_1h,
+            (SELECT r.error_sample FROM crawl_runs r WHERE r.store_id = s.id AND r.error_sample IS NOT NULL ORDER BY r.id DESC LIMIT 1) AS last_error,
+            (SELECT max(r.started_at) FROM crawl_runs r WHERE r.store_id = s.id) AS last_attempt
        FROM stores s ORDER BY s.id`);
   return rows;
 }

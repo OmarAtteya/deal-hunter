@@ -33,7 +33,7 @@ export interface StoreAdapter {
 }
 
 export class AdapterBlockedError extends Error {
-  constructor(store: string, status: number) {
-    super(`${store} blocked the request (HTTP ${status})`);
+  constructor(store: string, status: number, public reason?: string) {
+    super(`${store} blocked the request (HTTP ${status}${reason ? `, ${reason}` : ''})`);
   }
 }

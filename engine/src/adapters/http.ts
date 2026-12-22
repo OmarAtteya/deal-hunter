@@ -29,9 +29,19 @@ export async function fetchHtml(store: string, url: string, attempts = 3): Promi
       if (res.status === 403 || res.status === 429 || res.status === 503) throw new AdapterBlockedError(store, res.status);
       if (res.status === 404) return '';
       if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-      return await res.text();
+      const html = await res.text();
+      // Anti-bot interstitials come back as 200 with no products: report them as blocks, not as "0 products"
+      if (/<title>\s*(Just a moment|Attention Required|Access Denied|Pardon Our Interruption)|cf-challenge|captcha-delivery|_Incapsula_Resource|px-captcha/i.test(html.slice(0, 20000))) {
+        throw new AdapterBlockedError(store, res.status, 'anti-bot challenge page');
+      }
+      return html;
     } catch (e) {
-      lastErr = e;
+      // Node's "fetch failed" hides the real reason (DNS, TLS, reset, timeout) in e.cause
+      const cause = (e as any)?.cause;
+      lastErr = cause && e instanceof Error && !(e instanceof AdapterBlockedError)
+        ? new Error(`${e.message}: ${cause.code ?? cause.name ?? ''} ${cause.message ?? ''}`.trim().slice(0, 250))
+        : e;
+      if (lastErr instanceof AdapterBlockedError && lastErr.reason) break; // a challenge page won't go away on retry
       await sleep(jitter(1500 * 2 ** i));
     }
   }

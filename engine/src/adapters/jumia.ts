@@ -2,6 +2,7 @@ import * as cheerio from 'cheerio';
 import { parsePrice } from '../lib/money.ts';
 import { fetchHtml, sleep, jitter } from './http.ts';
 import type { OfferSnapshot, StoreAdapter } from './types.ts';
+import { parseSchemaProducts } from './schemaorg.ts';
 
 const BASE = 'https://www.jumia.com.eg';
 
@@ -75,10 +76,9 @@ export const jumiaAdapter: StoreAdapter = {
   async discover(categoryKey) {
     const html = await fetchHtml('jumia', `${BASE}/${categoryKey}/?sort=discount`);
     const $ = cheerio.load(html);
-    return $(SEL.listCard)
-      .toArray()
-      .map((el) => parseCard($, el))
-      .filter((x): x is OfferSnapshot => !!x)
-      .map((x) => ({ ...x, storeCategoryKey: categoryKey }));
+    let items = $(SEL.listCard).toArray().map((el) => parseCard($, el)).filter((x): x is OfferSnapshot => !!x);
+    if (!items.length) items = parseSchemaProducts(html, `${BASE}/${categoryKey}/`);
+    if (!items.length) throw new Error(`no products parsed (page ${html.length} bytes, ${$(SEL.listCard).length} cards)`);
+    return items.map((x) => ({ ...x, storeCategoryKey: categoryKey }));
   },
 };

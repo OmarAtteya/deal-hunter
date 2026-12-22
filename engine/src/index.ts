@@ -11,6 +11,7 @@ import { startHttpServer } from './http.ts';
 import { ensureSchema } from './migrate.ts';
 import { STORES } from './stores.ts';
 import { syncStores } from './engine/syncStores.ts';
+import { runtime } from './status.ts';
 
 /**
  * Usage:  npm start [all|crawler|sender|bot|web]   (default: all)
@@ -37,6 +38,7 @@ async function main() {
     if (tag) await pool.query(`UPDATE stores SET affiliate_tag = $2 WHERE code = $1`, [code, tag]);
   }
   log.info('starting', { role, siteUrl: config.siteUrl, dryRun: config.telegram.dryRun });
+  runtime.role = role;
 
   const tasks: Promise<unknown>[] = [];
   if (has('web')) startHttpServer(config.port);
@@ -51,14 +53,16 @@ async function main() {
   }
   if (has('sender')) {
     if (config.telegram.dryRun) log.warn('TELEGRAM_DRY_RUN=true: messages are printed in the logs, not sent');
+    runtime.sender = config.telegram.dryRun || !config.telegram.token ? 'dry run (messages only in logs)' : 'live';
     tasks.push(runSenderLoop(createTelegramClient(), ac.signal));
   }
   if (has('bot')) {
-    if (!config.telegram.token) log.warn('TELEGRAM_BOT_TOKEN missing: interactive bot not started');
+    if (!config.telegram.token) { runtime.bot = 'no token'; log.warn('TELEGRAM_BOT_TOKEN missing: interactive bot not started'); }
     else {
       const bot = createBot(config.telegram.token);
       ac.signal.addEventListener('abort', () => bot.stop());
-      tasks.push(bot.start({ drop_pending_updates: true, onStart: (me) => log.info('bot started', { username: me.username }) }));
+      tasks.push(bot.start({ drop_pending_updates: true, onStart: (me) => { runtime.bot = `running as @${me.username}`; log.info('bot started', { username: me.username }); } })
+        .catch((e) => { runtime.bot = `error: ${String(e?.description ?? e?.message ?? e).slice(0, 120)}`; log.error('bot failed', { error: String(e) }); }));
     }
   }
   await Promise.all(tasks);

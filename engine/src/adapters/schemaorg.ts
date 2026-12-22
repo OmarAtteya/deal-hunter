@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
 import { parsePrice } from '../lib/money.ts';
 import { fetchHtml, sleep, jitter } from './http.ts';
-import type { OfferSnapshot, StockStatus, StoreAdapter } from './types.ts';
+import { AdapterBlockedError, type OfferSnapshot, type StockStatus, type StoreAdapter } from './types.ts';
 import type { StoreDef } from '../stores.ts';
 
 /**
@@ -125,12 +125,21 @@ export function createSchemaAdapter(store: StoreDef, opts: { maxProductPagesPerL
 
   async function readProductPages(urls: string[]): Promise<OfferSnapshot[]> {
     const out: OfferSnapshot[] = [];
+    let failures = 0;
+    let lastErr: unknown;
     for (const u of urls.slice(0, maxPages)) {
-      const html = await fetchHtml(store.code, u);
-      const p = parseSchemaProducts(html, u)[0];
-      if (p) out.push({ ...p, url: u });
+      try {
+        const html = await fetchHtml(store.code, u);
+        const p = parseSchemaProducts(html, u)[0];
+        if (p) out.push({ ...p, url: u });
+      } catch (e) {
+        lastErr = e;
+        if (e instanceof AdapterBlockedError || ++failures >= 5) break; // blocked: stop hammering
+      }
       await sleep(jitter(2500));
     }
+    if (!out.length && lastErr) throw lastErr; // surface the real reason in crawl_runs
+    if (!out.length && !urls.length) throw new Error('listing page has no product links matching the store pattern');
     return out;
   }
 
@@ -152,11 +161,23 @@ export function createSchemaAdapter(store: StoreDef, opts: { maxProductPagesPerL
     async discover(path) {
       if (path === 'sitemap') {
         // Walk the sitemap index, take the next slice of product URLs each run (round-robin)
-        const index = sitemapUrls(await fetchHtml(store.code, `${origin}/sitemap.xml`));
-        const productMaps = index.filter((u) => /product/i.test(u) && u.endsWith('.xml'));
+        // Sitemap locations: robots.txt "Sitemap:" lines, else /sitemap.xml
+        const robots = await fetchHtml(store.code, `${origin}/robots.txt`).catch(() => '');
+        const roots = [...robots.matchAll(/^sitemap:\s*(\S+)/gim)].map((m) => m[1]!);
+        if (!roots.length) roots.push(`${origin}/sitemap.xml`);
         const all: string[] = [];
-        for (const m of productMaps.slice(0, 5)) all.push(...sitemapUrls(await fetchHtml(store.code, m)));
-        const urls = all.filter((u) => !store.productUrl || store.productUrl.test(u));
+        for (const root of roots.slice(0, 3)) {
+          const locs = sitemapUrls(await fetchHtml(store.code, root));
+          const nested = locs.filter((u) => /\.xml(\.gz)?$/i.test(u));
+          if (!nested.length) { all.push(...locs); continue; }          // flat sitemap: page URLs directly
+          const productMaps = nested.filter((u) => /product|prod|item|catalog/i.test(u));
+          for (const m of (productMaps.length ? productMaps : nested).slice(0, 5)) {
+            if (m.endsWith('.gz')) continue;                             // gzipped sitemaps: skip for now
+            all.push(...sitemapUrls(await fetchHtml(store.code, m)));
+          }
+        }
+        const urls = all.filter((u) => (store.productUrl ? store.productUrl.test(u) : !/\.xml/i.test(u)));
+        if (!urls.length) throw new Error(`sitemap: no product URLs found (${roots.join(', ')})`);
         const start = sitemapCursor.i % Math.max(1, urls.length);
         sitemapCursor.i += maxPages;
         return readProductPages(urls.slice(start, start + maxPages));
