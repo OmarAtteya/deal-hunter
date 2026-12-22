@@ -70,7 +70,13 @@ async function renderOnce(store: string, url: string, waitMs: number): Promise<s
       return t === 'image' || t === 'font' || t === 'media' ? route.abort() : route.continue();
     });
     const page = await ctx.newPage();
-    const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 35_000 });
+    const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 35_000 }).catch((e: Error) => {
+      // Stores behind bot protection often just cut the connection: that is a block, not a bug
+      if (/ERR_HTTP2_PROTOCOL_ERROR|ERR_CONNECTION_RESET|ERR_CONNECTION_CLOSED|ERR_EMPTY_RESPONSE/.test(e.message)) {
+        throw new AdapterBlockedError(store, 0, 'connection cut by the store (headless browser)');
+      }
+      throw e;
+    });
     const status = res?.status() ?? 0;
     if (status === 403 || status === 429 || status === 503) throw new AdapterBlockedError(store, status, 'headless browser');
     if (status === 404) return '';
