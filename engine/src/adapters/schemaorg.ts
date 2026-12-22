@@ -103,6 +103,29 @@ export function parseSchemaProducts(html: string, pageUrl: string): OfferSnapsho
     }
   }
 
+  // Fallback: Magento 2 product page (price boxes carry data-price-amount; guarded to product pages only)
+  if (!out.length && ($('body.catalog-product-view').length || $('.product-info-main').length)) {
+    const box = $('.product-info-main').first().length ? $('.product-info-main').first() : $('body');
+    const final = box.find('[data-price-type="finalPrice"][data-price-amount]').first().attr('data-price-amount');
+    const old = box.find('[data-price-type="oldPrice"][data-price-amount]').first().attr('data-price-amount');
+    const price = toPiasters(final ? Number(final) : null);
+    const title = box.find('h1, .page-title').first().text().trim() || $('meta[property="og:title"]').attr('content');
+    if (price && title) {
+      const list = toPiasters(old ? Number(old) : null);
+      const sku = box.find('[itemprop="sku"]').first().text().trim() || $('[data-product-id]').first().attr('data-product-id')
+        || $('input[name="product"]').first().attr('value') || pageUrl.split('?')[0]!.split('/').filter(Boolean).pop()!;
+      out.push({
+        storeSku: String(sku).slice(0, 120),
+        url: pageUrl.split('?')[0]!,
+        title,
+        imageUrl: $('meta[property="og:image"]').attr('content'),
+        pricePiasters: price,
+        listPricePiasters: list && list > price ? list : undefined,
+        stock: box.find('.stock.unavailable, .out-of-stock').length ? 'out_of_stock' : 'in_stock',
+      });
+    }
+  }
+
   // Fallback: Open Graph product meta tags (common on Shopify/Magento/SFCC)
   if (!out.length) {
     const amount = $('meta[property="product:price:amount"], meta[property="og:price:amount"]').attr('content');
@@ -191,17 +214,20 @@ export function createSchemaAdapter(store: StoreDef, opts: { maxProductPagesPerL
         const robots = await fetchHtml(store.code, `${origin}/robots.txt`).catch(() => '');
         const roots = [...robots.matchAll(/^sitemap:\s*(\S+)/gim)].map((m) => m[1]!);
         if (!roots.length) roots.push(`${origin}/sitemap.xml`);
+        // Walk nested sitemap indexes (e.g. index -> per-language index -> product-N.xml), preferring product maps
         const all: string[] = [];
-        for (const root of roots.slice(0, 3)) {
-          const locs = sitemapUrls(await fetchHtml(store.code, root));
+        let fetched = 0;
+        const walk = async (url: string, depth: number): Promise<void> => {
+          if (depth > 3 || fetched >= 10 || url.endsWith('.gz')) return;
+          fetched++;
+          const locs = sitemapUrls(await fetchHtml(store.code, url));
           const nested = locs.filter((u) => /\.xml(\.gz)?$/i.test(u));
-          if (!nested.length) { all.push(...locs); continue; }          // flat sitemap: page URLs directly
+          if (!nested.length) { all.push(...locs); return; }
           const productMaps = nested.filter((u) => /product|prod|item|catalog/i.test(u));
-          for (const m of (productMaps.length ? productMaps : nested).slice(0, 5)) {
-            if (m.endsWith('.gz')) continue;                             // gzipped sitemaps: skip for now
-            all.push(...sitemapUrls(await fetchHtml(store.code, m)));
-          }
-        }
+          const preferArabic = (xs: string[]) => [...xs.filter((u) => /\/ar|ar-/i.test(u)), ...xs.filter((u) => !/\/ar|ar-/i.test(u))];
+          for (const m of preferArabic(productMaps.length ? productMaps : nested).slice(0, 4)) await walk(m, depth + 1);
+        };
+        for (const root of roots.slice(0, 3)) await walk(root, 0);
         const urls = all.filter((u) => (store.productUrl ? store.productUrl.test(u) : !/\.xml/i.test(u)));
         if (!urls.length) throw new Error(`sitemap: no product URLs found (${roots.join(', ')})`);
         const start = sitemapCursor.i % Math.max(1, urls.length);

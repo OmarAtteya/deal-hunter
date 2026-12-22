@@ -63,3 +63,15 @@ test('microdata fallback', () => {
   assert.equal(p?.storeSku, 'TH-C12');
   assert.equal(p?.stock, 'in_stock');
 });
+
+test('Magento 2 price box fallback (product pages only)', () => {
+  const pdp = `<body class="catalog-product-view"><div class="product-info-main"><h1 class="page-title"><span>Tornado Split AC 1.5 HP</span></h1>
+    <span data-price-amount="28999" data-price-type="finalPrice">28,999</span><span data-price-amount="35999" data-price-type="oldPrice"></span>
+    <input name="product" value="7781"></div></body>`;
+  const [p] = parseSchemaProducts(pdp, 'https://www.rayashop.com/ar/tornado-ac.html');
+  assert.equal(p?.pricePiasters, 2_899_900);
+  assert.equal(p?.listPricePiasters, 3_599_900);
+  assert.equal(p?.storeSku, '7781');
+  const category = `<body class="catalog-category-view"><span data-price-amount="999" data-price-type="finalPrice"></span></body>`;
+  assert.equal(parseSchemaProducts(category, 'https://www.rayashop.com/ar/tvs.html').length, 0);
+});
