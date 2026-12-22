@@ -52,3 +52,14 @@ test('category guess', () => {
   assert.equal(guessCategory('Nescafe Gold 200g'), 'supermarket');
   assert.equal(guessCategory('شيء غريب'), null);
 });
+
+test('microdata fallback', () => {
+  const html = `<div itemscope itemtype="https://schema.org/Product"><h1 itemprop="name">Tornado AC 1.5HP</h1>
+    <meta itemprop="sku" content="TH-C12"><div itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+    <span itemprop="price" content="28999.00">28,999</span><meta itemprop="priceCurrency" content="EGP">
+    <link itemprop="availability" href="https://schema.org/InStock"></div></div>`;
+  const [p] = parseSchemaProducts(html, 'https://www.elarabygroup.com/ar/tornado-ac');
+  assert.equal(p?.pricePiasters, 2_899_900);
+  assert.equal(p?.storeSku, 'TH-C12');
+  assert.equal(p?.stock, 'in_stock');
+});

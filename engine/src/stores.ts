@@ -42,7 +42,7 @@ export const STORES: StoreDef[] = [
   { code: '2b', nameAr: 'تو بي', nameEn: '2B', color: '#0A3D91', fg: '#FFFFFF', baseUrl: 'https://2b.com.eg/ar',
     adapter: 'schema', discover: ['/ar/offer.html', '/en/offer.html', '/en/mobile-and-tablet/mobiles/apple.html'], productUrl: /2b\.com\.eg\/(ar|en)\/[^/?#]+\.html$/, enabled: true },
   { code: 'carrefour', nameAr: 'كارفور', nameEn: 'Carrefour', color: '#004E9F', fg: '#FFFFFF', baseUrl: 'https://www.carrefouregypt.com/mafegy/ar',
-    adapter: 'schema', discover: ['/mafegy/ar/c/carrefour-deals', '/mafegy/ar/online-deals/c/deals'], productUrl: /carrefouregypt\.com\/mafegy\/ar\/.+\/p\/\d+/, enabled: true },
+    adapter: 'schema', discover: ['/mafegy/en/c/carrefour-deals', 'sitemap'], productUrl: /carrefouregypt\.com\/mafegy\/(ar|en)\/.+\/p\/\d+/, enabled: true },
   { code: 'adidas', nameAr: 'أديداس', nameEn: 'adidas', color: '#000000', fg: '#FFFFFF', baseUrl: 'https://adidas.com.eg',
     adapter: 'schema', discover: ['/ar/sale', '/en/sale', 'sitemap'], productUrl: /adidas\.com\.eg\/(ar|en)\/[^/]+\/[A-Z0-9]{6}\.html/, enabled: true },
   { code: 'defacto', nameAr: 'ديفاكتو', nameEn: 'DeFacto', color: '#1A1A1A', fg: '#FFFFFF', baseUrl: 'https://www.defacto.com.eg',
@@ -52,9 +52,9 @@ export const STORES: StoreDef[] = [
   // --- Additional Egyptian online stores (unverified from the build sandbox; the circuit breaker
   //     pauses any store whose pages don't parse, so a wrong guess costs nothing) ---
   { code: 'raya', nameAr: 'راية شوب', nameEn: 'Raya Shop', color: '#00A3E0', fg: '#FFFFFF', baseUrl: 'https://www.rayashop.com',
-    adapter: 'schema', discover: ['/ar/offers', 'sitemap'], enabled: true },
+    adapter: 'schema', discover: ['sitemap'], enabled: true },
   { code: 'dream2000', nameAr: 'دريم 2000', nameEn: 'Dream 2000', color: '#D71920', fg: '#FFFFFF', baseUrl: 'https://dream2000.com',
-    adapter: 'schema', discover: ['/ar/offers', 'sitemap'], enabled: true },
+    adapter: 'schema', discover: ['sitemap'], enabled: true },
   { code: 'elaraby', nameAr: 'العربي', nameEn: 'El Araby', color: '#003DA5', fg: '#FFFFFF', baseUrl: 'https://www.elarabygroup.com',
     adapter: 'schema', discover: ['sitemap'], enabled: true },
   { code: 'max', nameAr: 'ماكس فاشون', nameEn: 'Max Fashion', color: '#1D1D1B', fg: '#FFFFFF', baseUrl: 'https://www.maxfashion.com/eg/ar',

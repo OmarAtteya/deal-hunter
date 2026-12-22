@@ -78,6 +78,31 @@ export function parseSchemaProducts(html: string, pageUrl: string): OfferSnapsho
     }
   });
 
+  // Fallback: schema.org microdata (itemprop attributes, common on older Magento/WooCommerce themes)
+  if (!out.length) {
+    const scope = $('[itemtype*="schema.org/Product"]').first();
+    if (scope.length) {
+      const prop = (n: string) => {
+        const el = scope.find(`[itemprop="${n}"]`).first();
+        return el.attr('content') ?? el.attr('href') ?? el.attr('src') ?? el.text().trim();
+      };
+      const price = toPiasters(prop('price') || prop('lowPrice'));
+      const currency = (prop('priceCurrency') || 'EGP').toUpperCase();
+      const name = prop('name');
+      if (price && currency === 'EGP' && name) {
+        out.push({
+          storeSku: (prop('sku') || prop('productID') || pageUrl.split('?')[0]!.split('/').filter(Boolean).pop() || '').slice(0, 120),
+          url: pageUrl.split('?')[0]!,
+          title: name,
+          imageUrl: prop('image') ? new URL(prop('image')!, pageUrl).toString() : undefined,
+          pricePiasters: price,
+          stock: availability(prop('availability')),
+          brand: prop('brand') || undefined,
+        });
+      }
+    }
+  }
+
   // Fallback: Open Graph product meta tags (common on Shopify/Magento/SFCC)
   if (!out.length) {
     const amount = $('meta[property="product:price:amount"], meta[property="og:price:amount"]').attr('content');
@@ -140,6 +165,7 @@ export function createSchemaAdapter(store: StoreDef, opts: { maxProductPagesPerL
     }
     if (!out.length && lastErr) throw lastErr; // surface the real reason in crawl_runs
     if (!out.length && !urls.length) throw new Error('listing page has no product links matching the store pattern');
+    if (!out.length) throw new Error(`${Math.min(urls.length, maxPages)} product pages fetched but none had schema.org price data`);
     return out;
   }
 
